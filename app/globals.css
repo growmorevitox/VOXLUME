@@ -1,0 +1,373 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark *):not(:where(.paper, .paper *)));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-grotesk), var(--font-inter), sans-serif;
+  --font-display: var(--font-unbounded), var(--font-inter), sans-serif;
+  --font-grotesk: var(--font-grotesk), var(--font-inter), sans-serif;
+
+  /* VOXLUME palette */
+  --color-void: #060912;
+  --color-glass: rgba(14, 20, 36, 0.72);
+  --color-hud-line: rgba(255, 255, 255, 0.14);
+  --color-u-orange: #ff7a1a;
+  --color-u-peach: #ffb067;
+  --color-u-blue: #2e6bff;
+  --color-u-cyan: #3cc8ff;
+  --color-paper: #f7f8fc;
+  --color-ink: #0e1424;
+  --color-paper-line: #e3e6ef;
+  --color-u-success: #22c55e;
+  --color-u-danger: #dc2626;
+  --color-u-muted: #9fb0d6;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* ───────────────────────── VOXLUME theme overrides ───────────────────────── */
+.dark {
+  --background: #060912;
+  --foreground: #eaf0ff;
+  --card: rgba(14, 20, 36, 0.72);
+  --card-foreground: #eaf0ff;
+  --popover: #0e1424;
+  --popover-foreground: #eaf0ff;
+  --primary: #ff7a1a;
+  --primary-foreground: #0e1424;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #eaf0ff;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #9fb0d6;
+  --accent: rgba(60, 200, 255, 0.12);
+  --accent-foreground: #eaf0ff;
+  --destructive: #dc2626;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #3cc8ff;
+  --radius: 0.75rem;
+}
+
+/* light "screen card" scope */
+.paper {
+  --background: #ffffff;
+  --foreground: #0e1424;
+  --card: #ffffff;
+  --card-foreground: #0e1424;
+  --popover: #ffffff;
+  --popover-foreground: #0e1424;
+  --primary: #0e1424;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f8;
+  --secondary-foreground: #0e1424;
+  --muted: #eef1f8;
+  --muted-foreground: #5b6785;
+  --accent: #eef1f8;
+  --accent-foreground: #0e1424;
+  --border: #e3e6ef;
+  --input: #d7dce8;
+  --ring: #2e6bff;
+  color: #0e1424;
+  color-scheme: light;
+}
+
+html {
+  color-scheme: dark;
+}
+body {
+  background: #060912;
+  overscroll-behavior: none;
+  overflow-x: clip; /* animated toasts/streaks must never cause sideways scroll */
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #ff7a1a, #ffb067 35%, #3cc8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-signature {
+  background: linear-gradient(90deg, #ff7a1a, #ffb067 35%, #3cc8ff);
+}
+
+/* thin HUD scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(159, 176, 214, 0.25) transparent;
+}
+
+/* ───────────── Background layers ───────────── */
+.hud-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, #0a1122 0%, #060912 60%);
+}
+.hud-glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(40px);
+  will-change: transform;
+}
+.hud-glow--orange {
+  width: 60vmax;
+  height: 60vmax;
+  top: -22vmax;
+  right: -18vmax;
+  background: radial-gradient(circle, rgba(255, 122, 26, 0.28), rgba(255, 122, 26, 0) 65%);
+  animation: glow-drift-a 26s ease-in-out infinite alternate;
+}
+.hud-glow--blue {
+  width: 64vmax;
+  height: 64vmax;
+  bottom: -26vmax;
+  left: -22vmax;
+  background: radial-gradient(circle, rgba(46, 107, 255, 0.3), rgba(46, 107, 255, 0) 65%);
+  animation: glow-drift-b 32s ease-in-out infinite alternate;
+}
+@keyframes glow-drift-a {
+  to { transform: translate3d(-6vmax, 5vmax, 0) scale(1.08); }
+}
+@keyframes glow-drift-b {
+  to { transform: translate3d(7vmax, -4vmax, 0) scale(1.06); }
+}
+.hud-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 40%;
+  perspective: 420px;
+  perspective-origin: 50% 0%;
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent);
+  mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent);
+}
+.hud-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -60% 0;
+  transform: rotateX(62deg);
+  transform-origin: 50% 0%;
+  background-image:
+    linear-gradient(rgba(60, 200, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 200, 255, 0.16) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: grid-scroll 6s linear infinite;
+  will-change: background-position;
+}
+@keyframes grid-scroll {
+  to { background-position: 0 56px, 0 0; }
+}
+.hud-particle {
+  position: absolute;
+  border-radius: 9999px;
+  animation: particle-float var(--dur, 14s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+@keyframes particle-float {
+  0% { transform: translate3d(0, 0, 0); opacity: 0.15; }
+  50% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 10px), var(--dy, -40px), 0); opacity: 0.25; }
+}
+.hud-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 4, 10, 0.85) 100%);
+}
+
+/* ───────────── VOXLUME core orb ───────────── */
+.ucore { --spin: 1; }
+.ucore .r {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.ucore .r1 { animation-name: spin-cw;  animation-duration: calc(40s / var(--spin)); }
+.ucore .r2 { animation-name: spin-ccw; animation-duration: calc(28s / var(--spin)); }
+.ucore .r3 { animation-name: spin-cw;  animation-duration: calc(60s / var(--spin)); }
+.ucore .r4 { animation-name: spin-cw;  animation-duration: calc(9s / var(--spin)); }
+.ucore .breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 4.8s ease-in-out infinite;
+}
+.ucore[data-state="listening"] { --spin: 2.4; }
+.ucore[data-state="thinking"]  { --spin: 3; }
+.ucore[data-state="thinking"] .r1,
+.ucore[data-state="thinking"] .r3 { animation-name: spin-ccw; }
+.ucore[data-state="thinking"] .r2 { animation-name: spin-cw; }
+.ucore[data-state="thinking"] .pulse-orange { animation: orange-pulse 1.1s ease-in-out infinite; }
+.ucore[data-state="speaking"]  { --spin: 1.8; }
+.ucore[data-state="listening"] .glow-cyan { opacity: 1; }
+.ucore .glow-cyan { opacity: 0; transition: opacity 400ms ease; }
+.ucore .pulse-orange { opacity: 0; transform-box: fill-box; transform-origin: center; }
+@keyframes spin-cw  { to { transform: rotate(360deg); } }
+@keyframes spin-ccw { to { transform: rotate(-360deg); } }
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+@keyframes orange-pulse {
+  0%, 100% { opacity: 0.15; transform: scale(0.96); }
+  50% { opacity: 0.85; transform: scale(1.05); }
+}
+.ucore .shock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shockwave 900ms cubic-bezier(.2,.7,.3,1) forwards;
+}
+@keyframes shockwave {
+  from { transform: scale(0.7); opacity: 0.85; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+
+/* waveform bars (calls) */
+.wave-bar {
+  transform-origin: center;
+  animation: wave 1s ease-in-out infinite;
+}
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+/* blinking caret */
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: #3cc8ff;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .hud-particle { opacity: 0.5; }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#060912" />
+    <title>VOXLUME · Offline</title>
+    <style>
+      html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 0%,#0a1122 0%,#060912 60%);color:#eaf0ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+      main{min-height:100%;display:grid;place-items:center;text-align:center;padding:24px}
+      img{width:140px;height:140px;border-radius:32px;animation:b 4.8s ease-in-out infinite}
+      h1{margin:18px 0 6px;font-size:28px;letter-spacing:.12em;background:linear-gradient(90deg,#FF7A1A,#FFB067 35%,#3CC8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+      p{color:#9FB0D6;max-width:340px;line-height:1.5;margin:6px auto}
+      button{margin-top:18px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;color:#0e1424;background:linear-gradient(90deg,#FF7A1A,#FFB067 35%,#3CC8FF);cursor:pointer}
+      @keyframes b{50%{transform:scale(1.04)}}
+      @media (prefers-reduced-motion:reduce){img{animation:none}}
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <img src="/icons/icon-192.png" alt="" />
+        <h1><span style="color:#fff;-webkit-text-fill-color:#fff">VOX</span>LUME</h1>
+        <p>You're offline. VOXLUME needs a connection to reach your calendar, channel and voice services.</p>
+        <button onclick="location.reload()">Try again</button>
+      </div>
+    </main>
+  </body>
+</html>
