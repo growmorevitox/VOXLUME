@@ -14,13 +14,13 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#060912",
     categories: ["productivity", "business"],
     icons: [
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-      { src: "/icons/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/pwa/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/pwa/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/pwa/icon.svg", sizes: "any", type: "image/svg+xml" },
     ],
     shortcuts: [
-      { name: "Talk to VOXLUME", url: "/core?listen=1", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Talk to VOXLUME", url: "/core?listen=1", icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }] },
       { name: "YouTube", url: "/youtube" },
       { name: "Tasks & briefing", url: "/tasks" },
     ],

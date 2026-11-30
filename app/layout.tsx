@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: "VOXLUME — personal voice-first AI command center for creators.",
   applicationName: "VOXLUME",
   icons: {
-    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: "/pwa/icon.svg", type: "image/svg+xml" }, { url: "/pwa/icon-192.png", sizes: "192x192" }],
+    apple: [{ url: "/pwa/apple-touch-icon.png", sizes: "180x180" }],
   },
   appleWebApp: { capable: true, title: "VOXLUME", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },

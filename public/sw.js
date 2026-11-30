@@ -3,7 +3,7 @@
  * - caches only immutable build assets (/_next/static) and icons;
  * - shows /offline.html when a navigation fails without a network. */
 const VERSION = "voxlume-v1";
-const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon.svg"];
+const PRECACHE = ["/offline.html", "/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa/")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

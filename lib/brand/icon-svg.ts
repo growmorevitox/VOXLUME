@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+/** VOXLUME app icon — single source for the SVG icon and every generated PNG size. */
+export const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#101a33"/><stop offset="1" stop-color="#060912"/></radialGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset=".45" stop-color="#2E6BFF" stop-opacity=".45"/><stop offset="1" stop-color="#2E6BFF" stop-opacity="0"/></radialGradient>
@@ -18,4 +19,4 @@
     <path d="M-50 -38 L0 38 L50 -38" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
     <g fill="#fff" opacity=".9"><rect x="-82" y="-14" width="9" height="28" rx="4.5"/><rect x="73" y="-14" width="9" height="28" rx="4.5"/></g>
   </g>
-</svg>
+</svg>`;
