@@ -7,7 +7,7 @@ const PARTICLES = Array.from({ length: 40 }, (_, i) => {
     left: `${(rand() * 100).toFixed(2)}%`,
     top: `${(rand() * 100).toFixed(2)}%`,
     size,
-    color: i % 2 ? "#FF7A1A" : "#3CC8FF",
+    color: i % 2 ? "#FF422A" : "#7C5CE0",
     dur: `${(10 + rand() * 14).toFixed(1)}s`,
     delay: `${(-rand() * 14).toFixed(1)}s`,
     dx: `${((rand() - 0.5) * 60).toFixed(0)}px`,

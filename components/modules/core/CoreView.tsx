@@ -46,12 +46,12 @@ function SuggestChip({ s }: { s: { key: string; value: string } }) {
   return (
     <div className="mt-2 max-w-[92%] rounded-2xl border border-u-orange/40 bg-u-orange/[0.07] p-3">
       <p className="font-mono text-[10px] tracking-wider text-u-peach uppercase">Save this? · {s.key}</p>
-      <p className="mt-1 text-sm text-white/90">{s.value}</p>
+      <p className="mt-1 text-sm text-fg/90">{s.value}</p>
       <div className="mt-2 flex gap-2">
-        <button onClick={() => acceptSuggestion(match.id)} className="flex items-center gap-1 rounded-full bg-signature px-3 py-1 font-grotesk text-xs font-bold text-ink">
+        <button onClick={() => acceptSuggestion(match.id)} className="flex items-center gap-1 rounded-full bg-signature px-3 py-1 font-grotesk text-xs font-bold text-white">
           <Check className="size-3.5" /> Save
         </button>
-        <button onClick={() => dismissSuggestion(match.id)} className="flex items-center gap-1 rounded-full border border-hud-line px-3 py-1 font-grotesk text-xs text-u-muted hover:text-white">
+        <button onClick={() => dismissSuggestion(match.id)} className="flex items-center gap-1 rounded-full border border-hud-line px-3 py-1 font-grotesk text-xs text-u-muted hover:text-fg">
           <X className="size-3.5" /> Not now
         </button>
       </div>
@@ -293,15 +293,15 @@ export function CoreView() {
                   className={cn(
                     "max-w-[92%] rounded-2xl px-3.5 py-2.5 font-grotesk text-sm leading-relaxed",
                     m.role === "user"
-                      ? "rounded-br-md border border-u-cyan/30 bg-u-cyan/10 text-white"
-                      : "rounded-bl-md border border-hud-line bg-white/[0.04] text-white/90",
+                      ? "rounded-br-md border border-u-cyan/30 bg-u-cyan/10 text-fg"
+                      : "rounded-bl-md border border-hud-line bg-fg/[0.04] text-fg/90",
                   )}
                 >
                   <span className={cn(m.typing && "caret")}>{m.text}</span>
                 </div>
               )}
               {m.error && (
-                <p className="mt-1.5 max-w-[92%] rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-xs text-red-200">{m.error}</p>
+                <p className="mt-1.5 max-w-[92%] rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-xs text-red-700">{m.error}</p>
               )}
               {m.approvalIds?.map((id) => {
                 const a = approvals.find((x) => x.id === id);
@@ -323,7 +323,7 @@ export function CoreView() {
       {/* Orb stage */}
       <section className="order-1 flex flex-col items-center xl:order-2">
         <div className="relative mt-2 grid place-items-center">
-          <div className="pointer-events-none absolute inset-[-12%] rounded-full bg-[radial-gradient(circle,rgba(255,122,26,.12),transparent_60%)]" />
+          <div className="pointer-events-none absolute inset-[-12%] rounded-full bg-[radial-gradient(circle,rgba(255,66,42,.10),transparent_60%)]" />
           <VoxlumeCore state={shownState} size="min(78vw, 400px)" getLevel={voice.getLevel} />
         </div>
         <p className="mt-1 font-mono text-[11px] tracking-[0.35em] text-u-muted">
@@ -342,7 +342,7 @@ export function CoreView() {
               if (settings.autoSpeak) voice.stopSpeaking();
               updateSettings({ autoSpeak: !settings.autoSpeak });
             }}
-            className="grid size-11 place-items-center rounded-full border border-hud-line bg-glass text-white/80 backdrop-blur hover:text-white"
+            className="grid size-11 place-items-center rounded-full border border-hud-line bg-glass text-fg/80 backdrop-blur hover:text-fg"
             aria-label={settings.autoSpeak ? "Mute voice replies" : "Unmute voice replies"}
             aria-pressed={!settings.autoSpeak}
           >
@@ -354,8 +354,8 @@ export function CoreView() {
             aria-label={voice.listening ? "Stop listening" : "Start listening"}
             aria-pressed={voice.listening}
             className={cn(
-              "relative grid size-16 place-items-center rounded-full text-ink shadow-[0_0_40px_rgba(255,122,26,.45)]",
-              voice.listening ? "bg-u-cyan shadow-[0_0_50px_rgba(60,200,255,.6)]" : "bg-signature",
+              "relative grid size-16 place-items-center rounded-full text-white shadow-[0_12px_32px_-6px_rgba(255,66,42,.45)]",
+              voice.listening ? "bg-u-cyan shadow-[0_12px_40px_-6px_rgba(124,92,224,.6)]" : "bg-signature",
             )}
           >
             {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-u-cyan/40" />}
@@ -368,7 +368,7 @@ export function CoreView() {
             )}
           >
             <Ear className={cn("size-4", settings.wakeWord ? "text-u-cyan" : "text-u-muted")} />
-            <span className="hidden font-mono text-[10px] tracking-wider text-white/80 sm:inline">HEY VOXLUME</span>
+            <span className="hidden font-mono text-[10px] tracking-wider text-fg/80 sm:inline">HEY VOXLUME</span>
             <Switch
               checked={settings.wakeWord}
               onCheckedChange={(v) => {
@@ -383,7 +383,7 @@ export function CoreView() {
           </label>
         </div>
         {voice.speaking && (
-          <button onClick={() => voice.stopSpeaking()} className="mt-2 font-mono text-[10px] tracking-wider text-u-peach hover:text-white">
+          <button onClick={() => voice.stopSpeaking()} className="mt-2 font-mono text-[10px] tracking-wider text-u-peach hover:text-fg">
             ■ STOP SPEAKING
           </button>
         )}
@@ -421,7 +421,7 @@ export function CoreView() {
           />
           <button
             type="submit"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-signature text-ink disabled:opacity-40"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-signature text-white disabled:opacity-40"
             disabled={!input.trim()}
             aria-label="Send"
           >
@@ -433,7 +433,7 @@ export function CoreView() {
             <button
               key={q}
               onClick={() => void ask(q)}
-              className="rounded-full border border-hud-line bg-white/[0.04] px-3 py-1.5 font-grotesk text-xs text-white/85 transition hover:border-u-orange/50 hover:bg-u-orange/10 hover:text-white"
+              className="rounded-full border border-hud-line bg-fg/[0.04] px-3 py-1.5 font-grotesk text-xs text-fg/85 transition hover:border-u-orange/50 hover:bg-u-orange/10 hover:text-fg"
             >
               {q}
             </button>

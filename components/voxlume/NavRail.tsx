@@ -17,7 +17,7 @@ export function NavRail() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center gap-1 border-r border-hud-line bg-[#070b16]/70 py-4 backdrop-blur-xl md:flex"
+      className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center gap-1 border-r border-hud-line bg-white/70 py-4 backdrop-blur-xl md:flex"
     >
       <Link href="/core" aria-label="VOXLUME core" className="mb-4">
         <VoxlumeCore getLevel={voice.getLevel} state={settings.paused ? "idle" : orb} size={44} />
@@ -31,13 +31,13 @@ export function NavRail() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "group relative flex w-14 flex-col items-center gap-1 rounded-xl py-2 transition-colors",
-              active ? "text-white" : "text-u-muted hover:text-white",
+              active ? "text-fg" : "text-u-muted hover:text-fg",
             )}
           >
             {active && (
               <motion.span
                 layoutId="rail-active"
-                className="absolute inset-0 rounded-xl border border-u-orange/40 bg-gradient-to-b from-u-orange/20 to-u-cyan/10"
+                className="absolute inset-0 rounded-xl border border-hud-line bg-white shadow-soft"
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
               />
             )}

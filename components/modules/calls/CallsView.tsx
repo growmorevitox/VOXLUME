@@ -30,7 +30,7 @@ import { fieldHud, HudButton, SegTabs } from "../shared";
 const INTENT_STYLE: Record<CallIntent, { cls: string; icon: React.ElementType }> = {
   "Brand Deal": { cls: "border-u-orange/40 bg-u-orange/10 text-u-peach", icon: Briefcase },
   Personal: { cls: "border-u-cyan/40 bg-u-cyan/10 text-u-cyan", icon: Heart },
-  Spam: { cls: "border-white/15 bg-white/5 text-u-muted", icon: ShieldBan },
+  Spam: { cls: "border-fg/15 bg-fg/5 text-u-muted", icon: ShieldBan },
 };
 
 function IntentChip({ intent }: { intent: CallIntent }) {
@@ -49,7 +49,7 @@ export function Waveform({ active, bars = 40 }: { active: boolean; bars?: number
       {Array.from({ length: bars }).map((_, i) => (
         <span
           key={i}
-          className={cn("wave-bar w-[3px] rounded-full", active ? "bg-gradient-to-t from-u-orange to-u-cyan" : "bg-white/15")}
+          className={cn("wave-bar w-[3px] rounded-full", active ? "bg-gradient-to-t from-u-orange to-u-cyan" : "bg-fg/15")}
           style={{
             height: `${30 + ((i * 37) % 70)}%`,
             animationDelay: `${((i * 53) % 100) / 100}s`,
@@ -95,21 +95,21 @@ function LiveCallLive() {
   const secs = live ? Math.max(0, Math.round((now - Date.parse(live.startedAt)) / 1000)) : 0;
   return (
     <GlassPanel title="Live call" icon={<PhoneIncoming />} index={1} action={<LiveBadge />}>
-      <div className="rounded-2xl border border-hud-line bg-black/20 p-4">
+      <div className="rounded-2xl border border-hud-line bg-fg/[0.03] p-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-grotesk text-sm font-bold text-white">{live?.number ?? "Standing by"}</p>
+            <p className="font-grotesk text-sm font-bold text-fg">{live?.number ?? "Standing by"}</p>
             <p className={cn("font-mono text-[11px]", active ? "text-u-cyan" : "text-u-muted")}>
               {!live ? "No active call" : live.status === "ringing" ? "Incoming call…" : live.status === "in-progress" ? "AI receptionist on the call" : "Call ended · summary in the log"}
             </p>
           </div>
-          <span className="font-mono text-lg text-white tabular-nums">{active ? formatDuration(secs) : "0:00"}</span>
+          <span className="font-mono text-lg text-fg tabular-nums">{active ? formatDuration(secs) : "0:00"}</span>
         </div>
         <Waveform active={active} />
         {live && live.lines.length > 0 && (
           <div className="max-h-40 space-y-1.5 overflow-y-auto text-xs">
             {live.lines.slice(-8).map((l, i) => (
-              <p key={i} className="text-white/80">
+              <p key={i} className="text-fg/80">
                 <span className={cn("font-mono", l.role === "ai" ? "text-u-orange" : "text-u-cyan")}>{l.role === "ai" ? "AI:" : "Caller:"}</span> {l.text}
               </p>
             ))}
@@ -161,7 +161,7 @@ function Receptionist() {
   if (!current)
     return (
       <GlassPanel title="AI receptionist" icon={<Bot />} index={2}>
-        <div className="h-48 animate-pulse rounded-2xl bg-white/5" />
+        <div className="h-48 animate-pulse rounded-2xl bg-fg/5" />
       </GlassPanel>
     );
   const set = (p: Partial<ReceptionistCfg>) => setCfg({ ...current, ...p });
@@ -224,9 +224,9 @@ function Receptionist() {
         ))}
       </div>
 
-      <div className="mt-4 rounded-2xl border border-hud-line bg-white/[0.03] p-3">
+      <div className="mt-4 rounded-2xl border border-hud-line bg-fg/[0.03] p-3">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 font-grotesk text-sm text-white">
+          <span className="flex items-center gap-2 font-grotesk text-sm text-fg">
             <PhoneForwarded className="size-4 text-u-cyan" /> Call forwarding
           </span>
           <Switch checked={current.forward} onCheckedChange={(v) => set({ forward: v })} aria-label="Call forwarding" />
@@ -273,7 +273,7 @@ export function CallsView() {
         {log.error?.code === "not_connected" ? (
           <SetupCard service="Calls" message={log.error.message} className="mb-3" />
         ) : (
-          log.error && <p role="alert" className="mb-3 rounded-xl border border-u-danger/40 bg-u-danger/10 p-3 text-sm text-red-200">{log.error.message}</p>
+          log.error && <p role="alert" className="mb-3 rounded-xl border border-u-danger/40 bg-u-danger/10 p-3 text-sm text-red-700">{log.error.message}</p>
         )}
         {!log.loading && !log.error && calls.length === 0 && <p className="mb-3 text-sm text-u-muted">No calls yet — they appear here after your receptionist answers one.</p>}
         <SegTabs
@@ -296,20 +296,20 @@ export function CallsView() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
-                className="rounded-2xl border border-hud-line bg-white/[0.03] p-4"
+                className="rounded-2xl border border-hud-line bg-fg/[0.03] p-4"
               >
                 <div className="flex flex-wrap items-start gap-3">
                   <span
                     className={cn(
                       "grid size-10 shrink-0 place-items-center rounded-full",
-                      c.missed ? "bg-u-danger/15 text-red-300" : "bg-u-cyan/10 text-u-cyan",
+                      c.missed ? "bg-u-danger/15 text-red-600" : "bg-u-cyan/10 text-u-cyan",
                     )}
                   >
                     {c.missed ? <PhoneMissed className="size-4" /> : <PhoneIncoming className="size-4" />}
                   </span>
                   <div className="min-w-[200px] flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-grotesk text-sm font-bold text-white">{c.caller}</p>
+                      <p className="font-grotesk text-sm font-bold text-fg">{c.caller}</p>
                       <IntentChip intent={c.intent} />
                     </div>
                     <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-[11px] text-u-muted">
@@ -322,7 +322,7 @@ export function CallsView() {
                         {c.missed ? "missed" : formatDuration(c.durationSec)}
                       </span>
                     </p>
-                    <p className="mt-2 text-sm text-white/80">{c.summary}</p>
+                    <p className="mt-2 text-sm text-fg/80">{c.summary}</p>
                   </div>
                   {c.intent !== "Spam" && (
                     <HudButton onClick={() => void callBack(c)} className="py-1.5 max-sm:ml-[52px]">

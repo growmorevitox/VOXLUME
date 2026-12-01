@@ -23,7 +23,7 @@ export function ScreenCard({ url, title, demo, toolbar, className, bodyClassName
       {...popIn}
       className={cn(
         "paper relative overflow-hidden rounded-[28px] border border-paper-line bg-paper text-ink",
-        "shadow-[0_30px_80px_-30px_rgba(0,0,0,.75),0_0_0_1px_rgba(255,255,255,.04),0_0_60px_-10px_rgba(46,107,255,.35)]",
+        "shadow-soft",
         className,
       )}
     >

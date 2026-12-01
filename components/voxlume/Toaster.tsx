@@ -30,14 +30,14 @@ export function Toaster() {
               exit={{ opacity: 0, x: 40, scale: 0.92 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
               role="status"
-              className="pointer-events-auto flex items-start gap-3 rounded-2xl border-[1.5px] border-hud-line bg-[#0b1120]/90 p-3.5 shadow-2xl backdrop-blur-xl"
+              className="pointer-events-auto flex items-start gap-3 rounded-2xl border-[1.5px] border-hud-line bg-white/90 p-3.5 shadow-2xl backdrop-blur-xl"
             >
               <Icon className={cn("mt-0.5 size-4 shrink-0", tones[t.tone])} />
               <div className="min-w-0 flex-1">
-                <p className="font-grotesk text-sm font-bold text-white">{t.title}</p>
+                <p className="font-grotesk text-sm font-bold text-fg">{t.title}</p>
                 {t.body && <p className="mt-0.5 text-xs text-u-muted">{t.body}</p>}
               </div>
-              <button onClick={() => dismissToast(t.id)} className="text-u-muted hover:text-white" aria-label="Dismiss">
+              <button onClick={() => dismissToast(t.id)} className="text-u-muted hover:text-fg" aria-label="Dismiss">
                 <X className="size-3.5" />
               </button>
             </motion.div>

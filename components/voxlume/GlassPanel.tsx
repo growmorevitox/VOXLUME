@@ -23,24 +23,22 @@ interface GlassPanelProps extends Omit<HTMLMotionProps<"div">, "title"> {
   padded?: boolean;
 }
 
-/** Translucent HUD panel: 1.5px border, 22px radius, backdrop blur. */
+/** Frosted white panel: hairline border, 24px radius, backdrop blur, soft layered shadow. */
 export function GlassPanel({ title, icon, action, index = 0, padded = true, className, children, ...rest }: GlassPanelProps) {
   return (
     <motion.div
       {...slideUp(index)}
       className={cn(
-        "relative rounded-[22px] border-[1.5px] border-hud-line bg-glass backdrop-blur-xl",
-        "shadow-[0_10px_40px_-12px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.06)]",
+        "relative min-w-0 rounded-[24px] border border-hud-line bg-glass backdrop-blur-xl shadow-soft",
         padded && "p-4 sm:p-5",
         className,
       )}
       {...rest}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-u-orange/50 to-transparent" />
-      {(title || action) && (
+            {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-u-muted uppercase">
-            {icon && <span className="text-u-cyan [&_svg]:size-3.5">{icon}</span>}
+          <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium tracking-[0.08em] text-u-muted uppercase">
+            {icon && <span className="grid size-6 place-items-center rounded-full bg-lavender text-u-cyan [&_svg]:size-3.5">{icon}</span>}
             <span className="truncate">{title}</span>
           </div>
           {action}

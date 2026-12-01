@@ -30,12 +30,12 @@ function Card({
 }) {
   return (
     <Link href={href} className="group block">
-      <GlassPanel index={index} className="h-full transition-colors group-hover:border-white/25">
+      <GlassPanel index={index} className="h-full transition-colors group-hover:border-fg/25">
         <div className="flex items-center justify-between">
           <span className={cn("[&_svg]:size-4", accent === "cyan" ? "text-u-cyan" : "text-u-orange")}>{icon}</span>
           <span className="font-mono text-[10px] tracking-[0.18em] text-u-muted uppercase">{label}</span>
         </div>
-        <div className="mt-3 font-grotesk text-[15px] leading-snug font-bold text-white">{value}</div>
+        <div className="mt-3 font-grotesk text-[15px] leading-snug font-bold text-fg">{value}</div>
         {sub && <div className="mt-1 font-mono text-[11px] text-u-muted">{sub}</div>}
       </GlassPanel>
     </Link>

@@ -20,7 +20,7 @@ export function Caption({ text, who, className }: { text?: string; who: "user" |
             <span className={cn("mr-2 font-mono text-[10px] tracking-[0.2em] uppercase", who === "user" ? "text-u-cyan" : "text-u-orange")}>
               {who === "user" ? "You" : "Voxlume"}
             </span>
-            <span className="text-white/90">{text}</span>
+            <span className="text-fg/90">{text}</span>
           </motion.p>
         )}
       </AnimatePresence>

@@ -48,7 +48,7 @@ const SERVICES: { id: keyof Modes; name: string; desc: string; icon: React.Eleme
 
 function ErrorBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-u-danger/50 bg-u-danger/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-red-300">
+    <span className="inline-flex items-center gap-1 rounded-full border border-u-danger/50 bg-u-danger/15 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-red-600">
       <span className="size-1.5 rounded-full bg-current" />
       ERROR
     </span>
@@ -57,9 +57,9 @@ function ErrorBadge() {
 
 function Toggle({ label, desc, checked, onChange, danger }: { label: string; desc: string; checked: boolean; onChange: (v: boolean) => void; danger?: boolean }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 rounded-2xl border p-3.5", danger && checked ? "border-u-danger/50 bg-u-danger/10" : "border-hud-line bg-white/[0.03]")}>
+    <div className={cn("flex items-center justify-between gap-4 rounded-2xl border p-3.5", danger && checked ? "border-u-danger/50 bg-u-danger/10" : "border-hud-line bg-fg/[0.03]")}>
       <div>
-        <p className="font-grotesk text-sm font-bold text-white">{label}</p>
+        <p className="font-grotesk text-sm font-bold text-fg">{label}</p>
         <p className="text-xs text-u-muted">{desc}</p>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} aria-label={label} />
@@ -131,7 +131,7 @@ export function SettingsView() {
           <div className="flex items-center gap-3">
             <PauseOctagon className={cn("size-8", settings.paused ? "text-red-400" : "text-u-muted")} />
             <div>
-              <p className="font-display text-lg text-white">Pause VOXLUME</p>
+              <p className="font-display text-lg text-fg">Pause VOXLUME</p>
               <p className="text-xs text-u-muted">Blocks all tool execution and external actions until resumed.</p>
             </div>
           </div>
@@ -152,7 +152,7 @@ export function SettingsView() {
         <GlassPanel title="Account & Google" icon={<Calendar />}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-grotesk text-sm font-bold text-white">{owner.admin ? "Admin (username + password)" : owner.name}</p>
+              <p className="font-grotesk text-sm font-bold text-fg">{owner.admin ? "Admin (username + password)" : owner.name}</p>
               <p className="font-mono text-xs text-u-muted">
                 {owner.google ? `Google: ${owner.email}` : modes.google === "live" ? "Google not connected yet" : "Google keys not added yet (see the Google card below)"}
               </p>
@@ -205,21 +205,21 @@ export function SettingsView() {
           </p>
         )}
         <p className="mb-3 px-1 text-xs text-u-muted">
-          Paste a key and press <b className="text-white">Save &amp; test</b>. Keys are encrypted (AES-256-GCM) on the server and never shown again — only a masked preview.
+          Paste a key and press <b className="text-fg">Save &amp; test</b>. Keys are encrypted (AES-256-GCM) on the server and never shown again — only a masked preview.
           Keys marked <span className="text-u-cyan">ENV</span> come from Vercel and are changed there.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {SERVICES.map((s, i) => (
             <GlassPanel key={s.id} index={i} className="flex flex-col">
               <div className="flex items-start justify-between">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/5 text-u-cyan">
+                <span className="grid size-9 place-items-center rounded-xl bg-fg/5 text-u-cyan">
                   <s.icon className="size-4.5" />
                 </span>
                 {health[s.id]?.status === "error" ? <ErrorBadge /> : <ModeBadge mode={health[s.id]?.status === "off" ? "off" : health[s.id]?.status === "live" ? "live" : modes[s.id]} />}
               </div>
-              <p className="mt-3 font-grotesk text-base font-bold text-white">{s.name}</p>
+              <p className="mt-3 font-grotesk text-base font-bold text-fg">{s.name}</p>
               <p className="text-xs text-u-muted">{s.desc}</p>
-              <p className="mt-1 font-mono text-[10px] text-white/35">{s.help}</p>
+              <p className="mt-1 font-mono text-[10px] text-fg/35">{s.help}</p>
               {keyData ? (
                 <KeyEditor
                   keys={keyData.keys.filter((k) => k.service === s.id)}
@@ -228,13 +228,13 @@ export function SettingsView() {
                   onError={(e) => toast({ tone: "error", title: `${s.name}: couldn't save`, body: (e as Error).message })}
                 />
               ) : (
-                <div className="mt-3 h-20 animate-pulse rounded-xl bg-white/5" />
+                <div className="mt-3 h-20 animate-pulse rounded-xl bg-fg/5" />
               )}
               {health[s.id] && (
                 <div
                   className={cn(
                     "mt-3 rounded-xl border p-2.5 text-[11px] leading-snug",
-                    health[s.id]!.status === "error" ? "border-u-danger/40 bg-u-danger/10 text-red-200" : "border-hud-line bg-white/[0.03] text-white/80",
+                    health[s.id]!.status === "error" ? "border-u-danger/40 bg-u-danger/10 text-red-700" : "border-hud-line bg-fg/[0.03] text-fg/80",
                   )}
                 >
                   <p>{health[s.id]!.message}</p>
@@ -259,16 +259,16 @@ export function SettingsView() {
       <div className="grid gap-5 lg:grid-cols-2">
         <GlassPanel title="Voice" icon={<Mic2 />}>
           <div className="space-y-4">
-            <div className="flex items-center justify-between rounded-2xl border border-hud-line bg-white/[0.03] p-3.5 font-mono text-xs">
+            <div className="flex items-center justify-between rounded-2xl border border-hud-line bg-fg/[0.03] p-3.5 font-mono text-xs">
               <span className="text-u-muted">ELEVENLABS_VOICE_ID</span>
-              <span className="text-white">{voiceIdMasked ?? "not set · browser voice"}</span>
+              <span className="text-fg">{voiceIdMasked ?? "not set · browser voice"}</span>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-hud-line bg-white/[0.03] p-3.5">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-hud-line bg-fg/[0.03] p-3.5">
               <span className="font-mono text-xs text-u-muted">Voice input language</span>
               <select
                 value={settings.voiceLang}
                 onChange={(e) => updateSettings({ voiceLang: e.target.value as "en-IN" | "hi-IN" })}
-                className="rounded-lg border border-hud-line bg-[#0b1120] px-2 py-1 font-mono text-xs text-white"
+                className="rounded-lg border border-hud-line bg-white px-2 py-1 font-mono text-xs text-fg"
                 aria-label="Voice input language"
               >
                 <option value="en-IN">English (India) · Hinglish</option>
@@ -278,7 +278,7 @@ export function SettingsView() {
             <div>
               <div className="mb-2 flex justify-between font-mono text-xs">
                 <span className="text-u-muted">Speech speed</span>
-                <span className="text-white">{settings.speechRate.toFixed(2)}×</span>
+                <span className="text-fg">{settings.speechRate.toFixed(2)}×</span>
               </div>
               <Slider
                 min={0.7}
@@ -335,7 +335,7 @@ export function SettingsView() {
           ) : (
             <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
               {actionLog.map((e) => (
-                <motion.li key={e.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1 rounded-xl border border-hud-line bg-white/[0.03] p-2.5">
+                <motion.li key={e.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-w-0 flex-wrap items-start gap-x-3 gap-y-1 rounded-xl border border-hud-line bg-fg/[0.03] p-2.5">
                   <StepChip name={e.tool} status={e.ok ? "done" : "error"} />
                   <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-u-muted">{JSON.stringify(e.input)}</code>
                   <span className="shrink-0 font-mono text-[10px] text-u-muted">
@@ -347,20 +347,20 @@ export function SettingsView() {
           )}
         </GlassPanel>
         <GlassPanel title="Security" icon={<KeyRound />} index={1}>
-          <ul className="space-y-2 text-xs text-white/80">
+          <ul className="space-y-2 text-xs text-fg/80">
             <li>• Secret keys stay on the server — the browser only sees “set / not set”.</li>
             <li>• Tokens are masked in logs; Google refresh tokens are AES-encrypted.</li>
             <li>• Sensitive actions (posting, uploading, inviting guests, calls, bots) need your approval.</li>
             <li>• Errors from integrations appear here with fixes (401 / 403 / 429).</li>
           </ul>
           {errors.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-hud-line bg-white/[0.03] p-2.5 font-mono text-[11px] text-u-success">
+            <p className="mt-3 rounded-xl border border-hud-line bg-fg/[0.03] p-2.5 font-mono text-[11px] text-u-success">
               {Object.keys(health).length ? "No integration errors in the last test." : "Run “Test all” to check every integration."}
             </p>
           ) : (
             <ul className="mt-3 space-y-2">
               {errors.map((e) => (
-                <li key={e.service} className="rounded-xl border border-u-danger/40 bg-u-danger/10 p-2.5 text-[11px] text-red-200">
+                <li key={e.service} className="rounded-xl border border-u-danger/40 bg-u-danger/10 p-2.5 text-[11px] text-red-700">
                   <b className="font-mono uppercase">{e.service}</b> — {e.message}
                 </li>
               ))}

@@ -29,7 +29,7 @@ export function RouteStreak() {
             onAnimationComplete={() => setKey(null)}
             className="absolute -top-1/2 h-[200vh] w-24 rotate-[24deg] blur-md"
             style={{
-              background: "linear-gradient(90deg, transparent, rgba(255,122,26,.55), rgba(255,176,103,.6), rgba(60,200,255,.55), transparent)",
+              background: "linear-gradient(90deg, transparent, rgba(255,66,42,.5), rgba(255,107,74,.5), rgba(124,92,224,.5), transparent)",
             }}
           />
         )}

@@ -39,7 +39,7 @@ async function SignInCard({ searchParams }: { searchParams: Promise<{ error?: st
       </h1>
       <p className="mt-2 font-mono text-[11px] tracking-[0.2em] text-u-muted uppercase">Private · owner access only</p>
       {error && (
-        <p role="alert" className="mt-4 rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="mt-4 rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-sm text-red-700">
           {ERRORS[error] ?? "Sign-in failed. Try again."}
         </p>
       )}
@@ -53,7 +53,7 @@ async function SignInCard({ searchParams }: { searchParams: Promise<{ error?: st
           </div>
           <form action={signInWithGoogle}>
             <input type="hidden" name="callbackUrl" value={next} />
-            <button className="flex w-full items-center justify-center gap-2.5 rounded-full bg-white px-4 py-3 font-grotesk text-sm font-bold text-ink transition hover:bg-white/90">
+            <button className="flex w-full items-center justify-center gap-2.5 rounded-full border border-hud-line bg-white px-4 py-3 font-grotesk text-sm font-bold text-ink shadow-soft transition hover:bg-surface">
               <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
                 <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
                 <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />

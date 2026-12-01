@@ -55,21 +55,21 @@ export function ApprovalCard({ approval, compact }: { approval: Approval; compac
       animate={{ opacity: 1, scale: 1 }}
       className={cn(
         "rounded-2xl border-[1.5px] p-4",
-        done ? "border-hud-line bg-white/[0.03] opacity-70" : "border-u-orange/40 bg-u-orange/[0.06]",
+        done ? "border-hud-line bg-fg/[0.03] opacity-70" : "border-u-orange/40 bg-u-orange/[0.06]",
       )}
     >
       <div className="flex items-start gap-3">
         <ShieldAlert className={cn("mt-0.5 size-4 shrink-0", done ? "text-u-muted" : "text-u-orange")} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-grotesk text-sm font-bold text-white">{approval.title}</p>
-            <span className="rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-u-muted">{approval.tool}</span>
+            <p className="font-grotesk text-sm font-bold text-fg">{approval.title}</p>
+            <span className="rounded-md bg-fg/5 px-1.5 py-0.5 font-mono text-[10px] text-u-muted">{approval.tool}</span>
           </div>
           <p className="mt-0.5 text-xs text-u-muted">
             {approval.summary} · {istTime12(approval.createdAt)}
           </p>
           {!compact && !editing && typeof approval.payload.text === "string" && (
-            <p className="mt-2 rounded-lg border border-hud-line bg-black/20 p-2.5 text-sm text-white/85">
+            <p className="mt-2 rounded-lg border border-hud-line bg-fg/[0.03] p-2.5 text-sm text-fg/85">
               {approval.payload.text}
             </p>
           )}
@@ -93,13 +93,13 @@ export function ApprovalCard({ approval, compact }: { approval: Approval; compac
             </p>
           ) : (
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" disabled={busy} onClick={() => void decide("approved")} className="bg-u-success text-white hover:bg-u-success/85">
+              <Button size="sm" disabled={busy} onClick={() => void decide("approved")} className="bg-u-success text-fg hover:bg-u-success/85">
                 {busy ? <Loader2 className="animate-spin" /> : <Check />} Approve
               </Button>
               <Button size="sm" variant="outline" onClick={() => setEditing((v) => !v)}>
                 <Pencil /> {editing ? "Done editing" : "Edit"}
               </Button>
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void decide("rejected")} className="text-red-300 hover:text-red-200">
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => void decide("rejected")} className="text-red-600 hover:text-red-700">
                 <X /> Cancel
               </Button>
             </div>

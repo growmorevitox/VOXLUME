@@ -5,7 +5,7 @@ import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { adminLogin, type LoginState } from "@/app/actions/auth";
 
 const field =
-  "w-full rounded-xl border border-hud-line bg-white/[0.04] px-3.5 py-2.5 font-grotesk text-sm text-white placeholder:text-u-muted/70 outline-none focus:border-u-cyan/60 focus:ring-2 focus:ring-u-cyan/15";
+  "w-full rounded-xl border border-hud-line bg-fg/[0.04] px-3.5 py-2.5 font-grotesk text-sm text-fg placeholder:text-u-muted/70 outline-none focus:border-u-cyan/60 focus:ring-2 focus:ring-u-cyan/15";
 
 export function AdminLoginForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(adminLogin, {});
@@ -24,7 +24,7 @@ export function AdminLoginForm({ callbackUrl }: { callbackUrl: string }) {
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
-            className="absolute inset-y-0 right-2 grid place-items-center px-1 text-u-muted hover:text-white"
+            className="absolute inset-y-0 right-2 grid place-items-center px-1 text-u-muted hover:text-fg"
             aria-label={show ? "Hide password" : "Show password"}
           >
             {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -32,13 +32,13 @@ export function AdminLoginForm({ callbackUrl }: { callbackUrl: string }) {
         </span>
       </label>
       {state.error && (
-        <p role="alert" className="rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-sm text-red-200">
+        <p role="alert" className="rounded-xl border border-u-danger/40 bg-u-danger/10 px-3 py-2 text-sm text-red-700">
           {state.error}
         </p>
       )}
       <button
         disabled={pending}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-signature px-4 py-3 font-grotesk text-sm font-bold text-ink transition hover:brightness-105 disabled:opacity-60"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-signature px-4 py-3 font-grotesk text-sm font-bold text-white transition hover:brightness-105 disabled:opacity-60"
       >
         {pending ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />} Sign in
       </button>

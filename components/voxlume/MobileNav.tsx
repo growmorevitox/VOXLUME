@@ -39,7 +39,7 @@ export function MobileNav() {
       <AnimatePresence>
         {more && (
           <motion.div
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-40 bg-fg/20 backdrop-blur-sm md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -49,7 +49,7 @@ export function MobileNav() {
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
-              className="absolute inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] grid grid-cols-4 gap-2 rounded-[22px] border-[1.5px] border-hud-line bg-[#0b1120]/95 p-3"
+              className="absolute inset-x-3 bottom-[calc(96px+env(safe-area-inset-bottom))] grid grid-cols-4 gap-2 rounded-[22px] border-[1.5px] border-hud-line bg-white/95 p-3"
             >
               {rest.map(({ href, label, icon: Icon }) => (
                 <Link
@@ -71,7 +71,7 @@ export function MobileNav() {
       </AnimatePresence>
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-hud-line bg-[#070b16]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-hud-line bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         <div className="relative mx-auto flex max-w-md items-end px-2">
           <Item {...items[0]} pathname={pathname} />
@@ -80,7 +80,7 @@ export function MobileNav() {
             <button
               aria-label="Open VOXLUME core"
               onClick={() => router.push("/core?listen=1")}
-              className="-mt-8 rounded-full bg-[#060912] p-1 shadow-[0_0_30px_rgba(255,122,26,.45)] ring-1 ring-u-orange/40"
+              className="-mt-8 rounded-full bg-white p-1 shadow-[0_10px_30px_-6px_rgba(255,66,42,.35)] ring-1 ring-hud-line"
             >
               <VoxlumeCore getLevel={voice.getLevel} state={settings.paused ? "idle" : orb} size={68} />
             </button>

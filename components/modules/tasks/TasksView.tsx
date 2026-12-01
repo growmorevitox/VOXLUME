@@ -15,7 +15,7 @@ import { fieldHud, HudButton, SegTabs } from "../shared";
 const SRC: Record<TaskSource, { label: string; icon: React.ElementType; cls: string }> = {
   meeting: { label: "Meeting", icon: Users, cls: "text-u-cyan border-u-cyan/40 bg-u-cyan/10" },
   conversation: { label: "Chat", icon: MessageSquare, cls: "text-u-peach border-u-orange/40 bg-u-orange/10" },
-  manual: { label: "Manual", icon: Pencil, cls: "text-u-muted border-hud-line bg-white/5" },
+  manual: { label: "Manual", icon: Pencil, cls: "text-u-muted border-hud-line bg-fg/5" },
 };
 
 function TaskRow({ t, now }: { t: Task; now: Date | null }) {
@@ -30,14 +30,14 @@ function TaskRow({ t, now }: { t: Task; now: Date | null }) {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -20 }}
-      className="group flex items-start gap-3 rounded-2xl border border-hud-line bg-white/[0.03] p-3.5"
+      className="group flex items-start gap-3 rounded-2xl border border-hud-line bg-fg/[0.03] p-3.5"
     >
       <button
         onClick={() => updateTask(t.id, { done: !t.done })}
         aria-label={t.done ? "Mark as not done" : "Mark as done"}
         className={cn(
           "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-[1.5px] transition",
-          t.done ? "border-u-success bg-u-success text-ink" : "border-u-muted/60 hover:border-u-cyan",
+          t.done ? "border-u-success bg-u-success text-white" : "border-u-muted/60 hover:border-u-cyan",
         )}
       >
         {t.done && <Check className="size-3.5" strokeWidth={3} />}
@@ -56,12 +56,12 @@ function TaskRow({ t, now }: { t: Task; now: Date | null }) {
             >
               <Check className="size-4" />
             </button>
-            <button onClick={() => setEdit(false)} className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-u-muted" aria-label="Cancel">
+            <button onClick={() => setEdit(false)} className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg/5 text-u-muted" aria-label="Cancel">
               <X className="size-4" />
             </button>
           </div>
         ) : (
-          <p className={cn("font-grotesk text-sm", t.done ? "text-u-muted line-through" : "text-white")}>{t.title}</p>
+          <p className={cn("font-grotesk text-sm", t.done ? "text-u-muted line-through" : "text-fg")}>{t.title}</p>
         )}
         <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px]">
           <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5", S.cls)}>
@@ -75,7 +75,7 @@ function TaskRow({ t, now }: { t: Task; now: Date | null }) {
         </div>
       </div>
       <div className="flex gap-1 opacity-60 group-hover:opacity-100">
-        <button onClick={() => setEdit(true)} className="rounded p-1 text-u-muted hover:text-white" aria-label="Edit task">
+        <button onClick={() => setEdit(true)} className="rounded p-1 text-u-muted hover:text-fg" aria-label="Edit task">
           <Pencil className="size-3.5" />
         </button>
         <button onClick={() => removeTask(t.id)} className="rounded p-1 text-u-muted hover:text-red-400" aria-label="Delete task">
@@ -132,7 +132,7 @@ function Briefing() {
       <div className="flex items-center gap-4">
         <VoxlumeCore state={speaking ? "speaking" : loading ? "thinking" : "idle"} size={84} getLevel={voice.getLevel} />
         <div className="flex-1">
-          <p className="text-sm text-white/85">Calendar, YouTube, calls, watchlist and tasks in one spoken summary.</p>
+          <p className="text-sm text-fg/85">Calendar, YouTube, calls, watchlist and tasks in one spoken summary.</p>
           <div className="mt-2 flex gap-2">
             <HudButton variant="gradient" onClick={() => void generate()} disabled={loading}>
               {loading ? <Loader2 className="animate-spin" /> : <ListChecks />} Generate
@@ -146,11 +146,11 @@ function Briefing() {
       <AnimatePresence>
         {b && (
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4 space-y-3 overflow-hidden">
-            <p className="rounded-xl border border-hud-line bg-white/[0.03] p-3 font-grotesk text-sm leading-relaxed text-white/90">{b.spoken}</p>
+            <p className="rounded-xl border border-hud-line bg-fg/[0.03] p-3 font-grotesk text-sm leading-relaxed text-fg/90">{b.spoken}</p>
             {b.sections.map((s) => (
               <div key={s.id}>
                 <p className="mb-1 font-mono text-[10px] tracking-wider text-u-orange uppercase">{s.title}</p>
-                <ul className="space-y-0.5 text-sm text-white/85">
+                <ul className="space-y-0.5 text-sm text-fg/85">
                   {s.lines.length ? s.lines.map((l, i) => <li key={i}>• {l}</li>) : <li className="text-u-muted">Nothing here</li>}
                 </ul>
               </div>

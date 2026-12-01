@@ -23,7 +23,7 @@ function MemoryChip({ m }: { m: Memory }) {
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
-      className="group rounded-2xl border border-hud-line bg-white/[0.04] p-3.5"
+      className="group rounded-2xl border border-hud-line bg-fg/[0.04] p-3.5"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full border border-u-cyan/40 bg-u-cyan/10 px-2 py-0.5 font-mono text-[10px] tracking-wider text-u-cyan uppercase">
@@ -31,7 +31,7 @@ function MemoryChip({ m }: { m: Memory }) {
         </span>
         <div className="flex gap-1 opacity-60 group-hover:opacity-100">
           {!edit && (
-            <button onClick={() => setEdit(true)} className="rounded p-1 text-u-muted hover:text-white" aria-label="Edit memory">
+            <button onClick={() => setEdit(true)} className="rounded p-1 text-u-muted hover:text-fg" aria-label="Edit memory">
               <Pencil className="size-3.5" />
             </button>
           )}
@@ -58,14 +58,14 @@ function MemoryChip({ m }: { m: Memory }) {
               setVal(m.value);
               setEdit(false);
             }}
-            className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/5 text-u-muted"
+            className="grid size-9 shrink-0 place-items-center rounded-xl bg-fg/5 text-u-muted"
             aria-label="Cancel"
           >
             <X className="size-4" />
           </button>
         </div>
       ) : (
-        <p className="mt-2 font-grotesk text-sm text-white/90">{m.value}</p>
+        <p className="mt-2 font-grotesk text-sm text-fg/90">{m.value}</p>
       )}
       <p className="mt-2 font-mono text-[10px] text-u-muted/70">saved {istDate(m.createdAt)}</p>
     </motion.li>
@@ -85,9 +85,9 @@ export function MemoryView() {
         icon={<Brain />}
         action={modes.supabase === "live" ? <LiveBadge /> : <DemoBadge label="LOCAL" />}
       >
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-hud-line bg-white/[0.03] p-3">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-hud-line bg-fg/[0.03] p-3">
           <div>
-            <p className="font-grotesk text-sm font-bold text-white">Long-term Memory</p>
+            <p className="font-grotesk text-sm font-bold text-fg">Long-term Memory</p>
             <p className="text-xs text-u-muted">
               {settings.longTermMemory
                 ? "Relevant memories (top-k) are added to VOXLUME's context."
@@ -159,7 +159,7 @@ export function MemoryView() {
                   className="rounded-2xl border border-u-orange/30 bg-u-orange/[0.06] p-3"
                 >
                   <p className="font-mono text-[10px] text-u-peach uppercase">{s.key}</p>
-                  <p className="mt-1 text-sm text-white/90">{s.value}</p>
+                  <p className="mt-1 text-sm text-fg/90">{s.value}</p>
                   <div className="mt-2 flex gap-2">
                     <HudButton
                       variant="gradient"

@@ -82,7 +82,7 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
         ring.setAttribute("cy", String(C));
         ring.setAttribute("r", "92");
         ring.setAttribute("fill", "none");
-        ring.setAttribute("stroke", lvl > 0.8 ? "#FFB067" : "#3CC8FF");
+        ring.setAttribute("stroke", lvl > 0.8 ? "#FF8A6B" : "#7C5CE0");
         ring.setAttribute("stroke-width", "2");
         ring.setAttribute("class", "shock");
         ring.addEventListener("animationend", () => ring.remove());
@@ -112,29 +112,29 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
     >
       <defs>
         <radialGradient id={id("outer")} cx="50%" cy="50%" r="50%">
-          <stop offset="35%" stopColor="#2E6BFF" stopOpacity="0.38" />
-          <stop offset="70%" stopColor="#2E6BFF" stopOpacity="0.1" />
-          <stop offset="100%" stopColor="#2E6BFF" stopOpacity="0" />
+          <stop offset="35%" stopColor="#704ED1" stopOpacity="0.38" />
+          <stop offset="70%" stopColor="#704ED1" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#704ED1" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("cyan")} cx="50%" cy="50%" r="50%">
-          <stop offset="40%" stopColor="#3CC8FF" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#3CC8FF" stopOpacity="0" />
+          <stop offset="40%" stopColor="#7C5CE0" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#7C5CE0" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={id("core")} cx="36%" cy="30%" r="78%">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="16%" stopColor="#FFE6CC" />
-          <stop offset="42%" stopColor="#FFB067" />
-          <stop offset="78%" stopColor="#FF7A1A" />
-          <stop offset="100%" stopColor="#D9500A" />
+          <stop offset="16%" stopColor="#FFE1DA" />
+          <stop offset="42%" stopColor="#FF8A6B" />
+          <stop offset="78%" stopColor="#FF422A" />
+          <stop offset="100%" stopColor="#D8391F" />
         </radialGradient>
         <radialGradient id={id("halo")} cx="50%" cy="50%" r="50%">
-          <stop offset="55%" stopColor="#FF7A1A" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#FF7A1A" stopOpacity="0" />
+          <stop offset="55%" stopColor="#FF422A" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FF422A" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={id("ring3")} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FF7A1A" />
-          <stop offset="45%" stopColor="#FFB067" />
-          <stop offset="100%" stopColor="#3CC8FF" />
+          <stop offset="0%" stopColor="#FF422A" />
+          <stop offset="45%" stopColor="#FF8A6B" />
+          <stop offset="100%" stopColor="#7C5CE0" />
         </linearGradient>
         <filter id={id("soft")} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="6" />
@@ -149,7 +149,7 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
         cy={C}
         r={150}
         fill="none"
-        stroke="#FF7A1A"
+        stroke="#FF422A"
         strokeWidth={10}
         filter={`url(#${id("soft")})`}
         className="pulse-orange"
@@ -157,7 +157,7 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
 
       {/* Ring 1 — orange dashed */}
       <g className="r r1">
-        <circle cx={C} cy={C} r={174} fill="none" stroke="#FF7A1A" strokeOpacity={0.85} strokeWidth={2} strokeDasharray="16 10" />
+        <circle cx={C} cy={C} r={174} fill="none" stroke="#FF422A" strokeOpacity={0.85} strokeWidth={2} strokeDasharray="16 10" />
       </g>
 
       {/* Ring 2 — cyan segmented, counter-rotating */}
@@ -167,13 +167,13 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
           cy={C}
           r={155}
           fill="none"
-          stroke="#3CC8FF"
+          stroke="#7C5CE0"
           strokeWidth={6}
           strokeDasharray="120 42.3"
           strokeLinecap="round"
           opacity={0.9}
         />
-        <circle cx={C} cy={C} r={162} fill="none" stroke="#3CC8FF" strokeOpacity={0.25} strokeWidth={1} />
+        <circle cx={C} cy={C} r={162} fill="none" stroke="#7C5CE0" strokeOpacity={0.25} strokeWidth={1} />
       </g>
 
       {/* Ring 3 — gradient ring with 72 ticks */}
@@ -217,8 +217,8 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
           <circle ref={haloRef} cx={C} cy={C} r={104} fill={`url(#${id("halo")})`} opacity={0.35} />
           <circle cx={C} cy={C} r={88} fill={`url(#${id("core")})`} />
           {/* eye */}
-          <circle cx={C} cy={C} r={27} fill="none" stroke="#9A3412" strokeOpacity={0.45} strokeWidth={10} filter={`url(#${id("soft")})`} />
-          <circle cx={C} cy={C} r={9} fill="#9A3412" fillOpacity={0.4} filter={`url(#${id("soft")})`} />
+          <circle cx={C} cy={C} r={27} fill="none" stroke="#9B1C0C" strokeOpacity={0.45} strokeWidth={10} filter={`url(#${id("soft")})`} />
+          <circle cx={C} cy={C} r={9} fill="#9B1C0C" fillOpacity={0.4} filter={`url(#${id("soft")})`} />
           <circle cx={C} cy={C} r={27} fill="none" stroke="#FFFFFF" strokeWidth={5} />
           <circle cx={C} cy={C} r={8.5} fill="#FFFFFF" />
         </g>

@@ -7,26 +7,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-heading: var(--font-grotesk), var(--font-inter), sans-serif;
-  --font-display: var(--font-unbounded), var(--font-inter), sans-serif;
-  --font-grotesk: var(--font-grotesk), var(--font-inter), sans-serif;
+  --font-heading: var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, sans-serif;
+  --font-grotesk: var(--font-jakarta), ui-sans-serif, sans-serif;
 
-  /* VOXLUME palette */
-  --color-void: #060912;
-  --color-glass: rgba(14, 20, 36, 0.72);
-  --color-hud-line: rgba(255, 255, 255, 0.14);
-  --color-u-orange: #ff7a1a;
-  --color-u-peach: #ffb067;
-  --color-u-blue: #2e6bff;
-  --color-u-cyan: #3cc8ff;
-  --color-paper: #f7f8fc;
-  --color-ink: #0e1424;
-  --color-paper-line: #e3e6ef;
-  --color-u-success: #22c55e;
-  --color-u-danger: #dc2626;
-  --color-u-muted: #9fb0d6;
+  /* VOXLUME palette — light: coral + violet on soft lavender/white */
+  --color-void: #f6f5f8;
+  --color-fg: #15121a; /* main text on the app surfaces */
+  --color-glass: rgba(255, 255, 255, 0.78);
+  --color-hud-line: #eceaf1;
+  --color-surface: #f1f0f4;
+  --color-lavender: #efe3fb;
+  --color-u-orange: #ff422a; /* coral accent */
+  --color-u-peach: #d8391f; /* coral text on light tints */
+  --color-u-blue: #704ed1;
+  --color-u-cyan: #7c5ce0; /* violet accent */
+  --color-paper: #f6f5f8;
+  --color-ink: #15121a;
+  --color-paper-line: #eceaf1;
+  --color-u-success: #00a06b;
+  --color-u-danger: #e5372b;
+  --color-u-muted: #6b6474;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -145,75 +148,94 @@
     @apply font-sans;
   }
 }
-/* ───────────────────────── VOXLUME theme overrides ───────────────────────── */
-.dark {
-  --background: #060912;
-  --foreground: #eaf0ff;
-  --card: rgba(14, 20, 36, 0.72);
-  --card-foreground: #eaf0ff;
-  --popover: #0e1424;
-  --popover-foreground: #eaf0ff;
-  --primary: #ff7a1a;
-  --primary-foreground: #0e1424;
-  --secondary: rgba(255, 255, 255, 0.06);
-  --secondary-foreground: #eaf0ff;
-  --muted: rgba(255, 255, 255, 0.06);
-  --muted-foreground: #9fb0d6;
-  --accent: rgba(60, 200, 255, 0.12);
-  --accent-foreground: #eaf0ff;
-  --destructive: #dc2626;
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: #3cc8ff;
+/* ───────────────────────── VOXLUME theme overrides (light) ───────────────────────── */
+:root {
+  --background: #f6f5f8;
+  --foreground: #15121a;
+  --card: #ffffff;
+  --card-foreground: #15121a;
+  --popover: #ffffff;
+  --popover-foreground: #15121a;
+  --primary: #15121a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f0f4;
+  --secondary-foreground: #15121a;
+  --muted: #f1f0f4;
+  --muted-foreground: #6b6474;
+  --accent: #efe3fb;
+  --accent-foreground: #15121a;
+  --destructive: #e5372b;
+  --border: #eceaf1;
+  --input: #e2dfe8;
+  --ring: #7c5ce0;
   --radius: 0.75rem;
 }
 
 /* light "screen card" scope */
 .paper {
   --background: #ffffff;
-  --foreground: #0e1424;
+  --foreground: #15121a;
   --card: #ffffff;
-  --card-foreground: #0e1424;
+  --card-foreground: #15121a;
   --popover: #ffffff;
-  --popover-foreground: #0e1424;
-  --primary: #0e1424;
+  --popover-foreground: #15121a;
+  --primary: #15121a;
   --primary-foreground: #ffffff;
-  --secondary: #eef1f8;
-  --secondary-foreground: #0e1424;
-  --muted: #eef1f8;
-  --muted-foreground: #5b6785;
-  --accent: #eef1f8;
-  --accent-foreground: #0e1424;
-  --border: #e3e6ef;
-  --input: #d7dce8;
-  --ring: #2e6bff;
-  color: #0e1424;
+  --secondary: #f1f0f4;
+  --secondary-foreground: #15121a;
+  --muted: #f1f0f4;
+  --muted-foreground: #6b6474;
+  --accent: #efe3fb;
+  --accent-foreground: #15121a;
+  --border: #eceaf1;
+  --input: #e2dfe8;
+  --ring: #7c5ce0;
+  color: #15121a;
   color-scheme: light;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 body {
-  background: #060912;
+  background: #f6f5f8;
   overscroll-behavior: none;
   overflow-x: clip; /* animated toasts/streaks must never cause sideways scroll */
 }
 
 .text-gradient {
-  background: linear-gradient(90deg, #ff7a1a, #ffb067 35%, #3cc8ff);
+  background: linear-gradient(90deg, #ff422a, #ff6b4a 30%, #7c5ce0);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .bg-signature {
-  background: linear-gradient(90deg, #ff7a1a, #ffb067 35%, #3cc8ff);
+  background: linear-gradient(90deg, #ff422a, #ff6b4a 30%, #7c5ce0);
+}
+
+/* Primary pill button (dark ink with soft inner highlight) */
+.btn-ink {
+  background: #15121a;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 14px 0 rgba(255, 255, 255, 0.14), 0 8px 20px -8px rgba(21, 18, 26, 0.45);
+}
+.btn-ink:hover { background: #2a2431; }
+/* Coral pill button */
+.btn-coral {
+  background: #d8391f;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 0 14px 0 rgba(255, 255, 255, 0.38), 0 8px 20px 0 rgba(255, 66, 42, 0.22);
+}
+.btn-coral:hover { background: #ff422a; }
+/* Soft layered card shadow */
+.shadow-soft {
+  box-shadow: 0 1px 2px 0 rgba(21, 18, 26, 0.05), 0 4px 12px -2px rgba(21, 18, 26, 0.05), 0 24px 48px -8px rgba(21, 18, 26, 0.06);
 }
 
 /* thin HUD scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(159, 176, 214, 0.25) transparent;
+  scrollbar-color: rgba(107, 100, 116, 0.3) transparent;
 }
 
 /* ───────────── Background layers ───────────── */
@@ -223,7 +245,10 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 0%, #0a1122 0%, #060912 60%);
+  background:
+    radial-gradient(70% 55% at 85% -5%, rgba(239, 227, 251, 0.95), transparent 70%),
+    radial-gradient(60% 45% at 0% 0%, rgba(255, 225, 216, 0.7), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f6f5f8 45%, #f1f0f4 100%);
 }
 .hud-glow {
   position: absolute;
@@ -236,7 +261,7 @@ body {
   height: 60vmax;
   top: -22vmax;
   right: -18vmax;
-  background: radial-gradient(circle, rgba(255, 122, 26, 0.28), rgba(255, 122, 26, 0) 65%);
+  background: radial-gradient(circle, rgba(255, 66, 42, 0.12), rgba(255, 66, 42, 0) 65%);
   animation: glow-drift-a 26s ease-in-out infinite alternate;
 }
 .hud-glow--blue {
@@ -244,7 +269,7 @@ body {
   height: 64vmax;
   bottom: -26vmax;
   left: -22vmax;
-  background: radial-gradient(circle, rgba(46, 107, 255, 0.3), rgba(46, 107, 255, 0) 65%);
+  background: radial-gradient(circle, rgba(124, 92, 224, 0.16), rgba(124, 92, 224, 0) 65%);
   animation: glow-drift-b 32s ease-in-out infinite alternate;
 }
 @keyframes glow-drift-a {
@@ -271,8 +296,8 @@ body {
   transform: rotateX(62deg);
   transform-origin: 50% 0%;
   background-image:
-    linear-gradient(rgba(60, 200, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(60, 200, 255, 0.16) 1px, transparent 1px);
+    linear-gradient(rgba(124, 92, 224, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 92, 224, 0.08) 1px, transparent 1px);
   background-size: 56px 56px;
   animation: grid-scroll 6s linear infinite;
   will-change: background-position;
@@ -294,7 +319,7 @@ body {
 .hud-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(2, 4, 10, 0.85) 100%);
+  background: none;
 }
 
 /* ───────────── VOXLUME core orb ───────────── */
@@ -358,7 +383,7 @@ body {
 .caret::after {
   content: "▍";
   margin-left: 2px;
-  color: #3cc8ff;
+  color: #7c5ce0;
   animation: caret 1s steps(1) infinite;
 }
 @keyframes caret { 50% { opacity: 0; } }
@@ -370,4 +395,10 @@ body {
     transition-duration: 0.001ms !important;
   }
   .hud-particle { opacity: 0.5; }
+}
+
+/* Display type: extra-bold, tight (H1/H3 style) */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }

@@ -20,7 +20,7 @@ function IstClock() {
     return () => clearInterval(t);
   }, []);
   return (
-    <span className="font-mono text-xs text-white/80 tabular-nums" suppressHydrationWarning>
+    <span className="font-mono text-xs text-fg/80 tabular-nums" suppressHydrationWarning>
       {now ? istTime(now, true) : "--:--:--"} <span className="text-u-muted">IST</span>
     </span>
   );
@@ -39,14 +39,14 @@ export function HudBar() {
   const demo = liveCount === 0; // nothing connected yet
 
   return (
-    <header className="sticky top-0 z-30 border-b border-hud-line bg-[#060912]/60 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-hud-line bg-white/75 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
         <Wordmark size="md" active={voice.listening || voice.speaking} />
         <span
           className={cn(
             "hidden items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] tracking-[0.18em] sm:inline-flex",
             settings.paused
-              ? "border-u-danger/50 bg-u-danger/10 text-red-300"
+              ? "border-u-danger/50 bg-u-danger/10 text-red-600"
               : demo
                 ? "border-u-orange/40 bg-u-orange/10 text-u-peach"
                 : "border-u-success/40 bg-u-success/10 text-u-success",
@@ -77,13 +77,13 @@ export function HudBar() {
           <IstClock />
           <button
             onClick={() => setOpen((v) => !v)}
-            className="relative rounded-full border border-hud-line p-2 text-white/80 transition hover:border-u-orange/50 hover:text-white"
+            className="relative rounded-full border border-hud-line p-2 text-fg/80 transition hover:border-u-orange/50 hover:text-fg"
             aria-label={`Approvals (${pending.length} pending)`}
             aria-expanded={open}
           >
             <Bell className="size-4" />
             {pending.length > 0 && (
-              <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-u-orange font-mono text-[9px] font-bold text-ink">
+              <span className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-u-orange font-mono text-[9px] font-bold text-white">
                 {pending.length}
               </span>
             )}
@@ -92,7 +92,7 @@ export function HudBar() {
             <div className="relative">
               <button
                 onClick={() => setMenu((v) => !v)}
-                className="grid size-8 place-items-center overflow-hidden rounded-full border border-hud-line bg-white/5 font-grotesk text-xs font-bold text-white"
+                className="grid size-8 place-items-center overflow-hidden rounded-full border border-hud-line bg-fg/5 font-grotesk text-xs font-bold text-fg"
                 aria-label={`Account: ${owner.email ?? owner.name}`}
                 aria-expanded={menu}
               >
@@ -104,11 +104,11 @@ export function HudBar() {
                 )}
               </button>
               {menu && (
-                <div className="absolute top-10 right-0 z-50 w-60 rounded-2xl border-[1.5px] border-hud-line bg-[#0b1120] p-3 shadow-2xl">
-                  <p className="truncate font-grotesk text-sm font-bold text-white">{owner.name}</p>
+                <div className="absolute top-10 right-0 z-50 w-60 rounded-2xl border-[1.5px] border-hud-line bg-white p-3 shadow-2xl">
+                  <p className="truncate font-grotesk text-sm font-bold text-fg">{owner.name}</p>
                   <p className="truncate font-mono text-[11px] text-u-muted">{owner.email ?? (owner.admin ? "Admin login" : "")}</p>
                   <form action={signOutAction} className="mt-3">
-                    <button className="flex w-full items-center justify-center gap-1.5 rounded-full border border-hud-line py-1.5 font-grotesk text-xs text-white hover:bg-white/5">
+                    <button className="flex w-full items-center justify-center gap-1.5 rounded-full border border-hud-line py-1.5 font-grotesk text-xs text-fg hover:bg-fg/5">
                       <LogOut className="size-3.5" /> Sign out
                     </button>
                   </form>
@@ -132,7 +132,7 @@ export function HudBar() {
               initial={{ opacity: 0, y: -8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              className="absolute top-14 right-3 z-40 max-h-[70vh] w-[min(94vw,420px)] overflow-y-auto rounded-[22px] border-[1.5px] border-hud-line bg-[#0b1120] p-4 shadow-[0_30px_80px_rgba(0,0,0,.7)]"
+              className="absolute top-14 right-3 z-40 max-h-[70vh] w-[min(94vw,420px)] overflow-y-auto rounded-[22px] border-[1.5px] border-hud-line bg-white p-4 shadow-[0_30px_80px_rgba(0,0,0,.7)]"
             >
               <p className="mb-3 font-mono text-[11px] tracking-[0.18em] text-u-muted uppercase">
                 Approvals · {pending.length} pending

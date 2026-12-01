@@ -19,8 +19,8 @@ export function Wordmark({ size = "md", active = false, tagline = false, classNa
             />
           ))}
         </span>
-        <span className={cn("font-display tracking-[0.14em]", text)}>
-          <span className="text-white">VOX</span>
+        <span className={cn("font-display tracking-[0.02em]", text)}>
+          <span className="text-fg">VOX</span>
           <span className="text-gradient">LUME</span>
         </span>
       </span>

@@ -24,7 +24,7 @@ export interface KeysResponse {
 }
 
 const field =
-  "w-full min-w-0 rounded-lg border border-hud-line bg-[#0b1120] px-2.5 py-1.5 font-mono text-[11px] text-white placeholder:text-white/25 outline-none focus:border-u-cyan/60";
+  "w-full min-w-0 rounded-lg border border-hud-line bg-white px-2.5 py-1.5 font-mono text-[11px] text-fg placeholder:text-fg/25 outline-none focus:border-u-cyan/60";
 
 function SourceChip({ source }: { source: KeyInfo["source"] }) {
   if (source === "env")
@@ -34,7 +34,7 @@ function SourceChip({ source }: { source: KeyInfo["source"] }) {
       </span>
     );
   if (source === "app") return <span className="text-u-success">SAVED</span>;
-  return <span className="text-white/30">—</span>;
+  return <span className="text-fg/30">—</span>;
 }
 
 /**
@@ -86,7 +86,7 @@ export function KeyEditor({
           <div key={k.key}>
             <div className="mb-0.5 flex items-center justify-between gap-2 font-mono text-[10px]">
               <span className="truncate text-u-muted" title={k.key}>
-                {k.label} <span className="text-white/25">· {k.key}</span>
+                {k.label} <span className="text-fg/25">· {k.key}</span>
               </span>
               <SourceChip source={k.source} />
             </div>
@@ -123,7 +123,7 @@ export function KeyEditor({
                     <button
                       type="button"
                       onClick={() => setShow((s) => ({ ...s, [k.key]: !s[k.key] }))}
-                      className="absolute inset-y-0 right-1.5 grid place-items-center text-u-muted hover:text-white"
+                      className="absolute inset-y-0 right-1.5 grid place-items-center text-u-muted hover:text-fg"
                       aria-label={show[k.key] ? "Hide value" : "Show value"}
                     >
                       {show[k.key] ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
@@ -135,7 +135,7 @@ export function KeyEditor({
                     type="button"
                     disabled={saving}
                     onClick={() => void save({ [k.key]: "" })}
-                    className="grid size-7 shrink-0 place-items-center rounded-lg border border-hud-line text-u-muted hover:border-u-danger/50 hover:text-red-300"
+                    className="grid size-7 shrink-0 place-items-center rounded-lg border border-hud-line text-u-muted hover:border-u-danger/50 hover:text-red-600"
                     aria-label={`Remove ${k.key}`}
                     title="Remove saved value"
                   >
@@ -152,7 +152,7 @@ export function KeyEditor({
           type="button"
           disabled={!dirty || saving}
           onClick={() => void save(draft)}
-          className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-signature px-3 py-1.5 font-grotesk text-xs font-bold text-ink transition hover:brightness-105 disabled:opacity-40"
+          className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-signature px-3 py-1.5 font-grotesk text-xs font-bold text-white transition hover:brightness-105 disabled:opacity-40"
         >
           {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} Save &amp; test
         </button>

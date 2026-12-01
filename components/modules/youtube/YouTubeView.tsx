@@ -125,7 +125,7 @@ export function YouTubeView() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(60% 120% at 85% 0%, rgba(255,122,26,.9), transparent 60%), radial-gradient(60% 140% at 10% 100%, rgba(46,107,255,.95), transparent 60%), linear-gradient(120deg,#0b1022,#131c3a)",
+              "radial-gradient(60% 120% at 85% 0%, rgba(255,66,42,.9), transparent 60%), radial-gradient(60% 140% at 10% 100%, rgba(124,92,224,.95), transparent 60%), linear-gradient(120deg,#0b1022,#131c3a)",
           }}
         />
         {ch.bannerUrl ? (
@@ -142,7 +142,7 @@ export function YouTubeView() {
       <div className="px-4 pb-6 sm:px-6">
         {/* channel header */}
         <div className="relative z-10 -mt-10 flex flex-wrap items-end gap-x-4 gap-y-3">
-          <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-paper bg-[conic-gradient(from_200deg,#FF7A1A,#FFB067,#3CC8FF,#2E6BFF,#FF7A1A)] shadow-lg sm:size-24">
+          <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-paper bg-[conic-gradient(from_200deg,#FF422A,#FF8A6B,#7C5CE0,#704ED1,#FF422A)] shadow-lg sm:size-24">
             {ch.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- channel avatar from Google
               <img src={ch.avatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
@@ -215,20 +215,20 @@ export function YouTubeView() {
                   <ComposedChart data={chartData} margin={{ top: 6, right: 4, left: -12, bottom: 0 }}>
                     <defs>
                       <linearGradient id="ytViews" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#FF7A1A" stopOpacity={0.45} />
-                        <stop offset="100%" stopColor="#FF7A1A" stopOpacity={0.02} />
+                        <stop offset="0%" stopColor="#FF422A" stopOpacity={0.45} />
+                        <stop offset="100%" stopColor="#FF422A" stopOpacity={0.02} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke="#E3E6EF" strokeDasharray="3 4" vertical={false} />
+                    <CartesianGrid stroke="#ECEAF1" strokeDasharray="3 4" vertical={false} />
                     <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} axisLine={false} minTickGap={24} />
                     <YAxis yAxisId="v" tick={{ fontSize: 10, fill: "#64748b" }} tickLine={false} axisLine={false} tickFormatter={(v) => compact(v)} />
-                    <YAxis yAxisId="s" orientation="right" tick={{ fontSize: 10, fill: "#2E6BFF" }} tickLine={false} axisLine={false} width={32} />
+                    <YAxis yAxisId="s" orientation="right" tick={{ fontSize: 10, fill: "#704ED1" }} tickLine={false} axisLine={false} width={32} />
                     <Tooltip
-                      contentStyle={{ borderRadius: 12, border: "1px solid #E3E6EF", fontSize: 12 }}
+                      contentStyle={{ borderRadius: 12, border: "1px solid #ECEAF1", fontSize: 12 }}
                       formatter={(v, n) => [num(Number(v)), n === "views" ? "Views" : "Net subs"]}
                     />
-                    <Area yAxisId="v" type="monotone" dataKey="views" stroke="#FF7A1A" strokeWidth={2} fill="url(#ytViews)" />
-                    <Line yAxisId="s" type="monotone" dataKey="subs" stroke="#2E6BFF" strokeWidth={2} dot={false} />
+                    <Area yAxisId="v" type="monotone" dataKey="views" stroke="#FF422A" strokeWidth={2} fill="url(#ytViews)" />
+                    <Line yAxisId="s" type="monotone" dataKey="subs" stroke="#704ED1" strokeWidth={2} dot={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               )}

@@ -45,7 +45,7 @@ function CandleShape({ x = 0, y = 0, width = 0, height = 0, payload }: CandleSha
   if (!payload) return null;
   const { o, h, l, c } = payload;
   const up = c >= o;
-  const color = up ? "#22C55E" : "#EF4444";
+  const color = up ? "#00A06B" : "#E5372B";
   const range = h - l || 1;
   const pxPer = height / range;
   const bodyTop = y + (h - Math.max(o, c)) * pxPer;
@@ -61,11 +61,12 @@ function CandleShape({ x = 0, y = 0, width = 0, height = 0, payload }: CandleSha
 }
 
 const tooltipStyle = {
-  background: "rgba(11,17,32,.95)",
-  border: "1px solid rgba(255,255,255,.14)",
+  background: "rgba(255,255,255,.97)",
+  border: "1px solid #eceaf1",
   borderRadius: 12,
   fontSize: 11,
-  color: "#fff",
+  color: "#15121a",
+  boxShadow: "0 8px 24px rgba(21,18,26,.1)",
 };
 
 interface SeriesResp {
@@ -181,7 +182,7 @@ export function StocksView() {
         {/* watchlist */}
         <GlassPanel title="Watchlist" action={wl.data?.connected ? <LiveBadge /> : <DemoBadge />} className="self-start">
           <ul className="space-y-1">
-            {wl.loading && !list.length && <li className="h-40 animate-pulse rounded-xl bg-white/5" />}
+            {wl.loading && !list.length && <li className="h-40 animate-pulse rounded-xl bg-fg/5" />}
             {list.map((w) => {
               const sn = q(w);
               const pos = (sn?.changePct ?? 0) >= 0;
@@ -191,7 +192,7 @@ export function StocksView() {
                   key={k}
                   className={cn(
                     "group flex items-center gap-2 rounded-xl border pr-2 transition",
-                    item && k === key ? "border-u-orange/40 bg-u-orange/10" : "border-transparent hover:bg-white/5",
+                    item && k === key ? "border-u-orange/40 bg-u-orange/10" : "border-transparent hover:bg-fg/5",
                   )}
                 >
                   <button
@@ -202,7 +203,7 @@ export function StocksView() {
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-left"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="font-grotesk text-sm font-bold text-white">
+                      <p className="font-grotesk text-sm font-bold text-fg">
                         {w.ticker} <span className="font-mono text-[9px] font-normal text-u-muted">{w.exchange}</span>
                       </p>
                       <p className="truncate text-[11px] text-u-muted">{w.name}</p>
@@ -214,7 +215,7 @@ export function StocksView() {
                         </p>
                       ) : sn?.price != null ? (
                         <>
-                          <p className="text-white">
+                          <p className="text-fg">
                             {currencyFor(w.exchange)}
                             {num(sn.price, 2)}
                           </p>
@@ -247,7 +248,7 @@ export function StocksView() {
               <option>BSE</option>
               <option>US</option>
             </select>
-            <button type="submit" className="grid size-10 shrink-0 place-items-center rounded-xl bg-signature text-ink" aria-label="Add ticker">
+            <button type="submit" className="grid size-10 shrink-0 place-items-center rounded-xl bg-signature text-white" aria-label="Add ticker">
               <Plus className="size-4" />
             </button>
           </form>
@@ -268,10 +269,10 @@ export function StocksView() {
               <SetupCard service="Market data" message={data.error.message} className="w-full max-w-md" />
             ) : data.error ? (
               <div className="max-w-md text-center">
-                <p className="font-grotesk text-base font-bold text-white">
+                <p className="font-grotesk text-base font-bold text-fg">
                   {item.ticker} · {item.exchange}
                 </p>
-                <p role="alert" className="mt-2 text-sm text-red-200">
+                <p role="alert" className="mt-2 text-sm text-red-700">
                   {data.error.message}
                 </p>
               </div>
@@ -290,7 +291,7 @@ export function StocksView() {
                     {item.exchange} · {item.name}
                   </p>
                   <p className="mt-1 flex items-baseline gap-3">
-                    <span className="font-display text-3xl text-white">
+                    <span className="font-display text-3xl text-fg">
                       {cur}
                       {num(s.price, 2)}
                     </span>
@@ -332,12 +333,12 @@ export function StocksView() {
                 {mounted && (
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={series} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} syncId="stk">
-                      <CartesianGrid stroke="rgba(255,255,255,.06)" vertical={false} />
+                      <CartesianGrid stroke="rgba(21,18,26,.06)" vertical={false} />
                       <XAxis dataKey="date" hide />
                       <YAxis
                         domain={[lo * 0.985, hi * 1.015]}
                         orientation="right"
-                        tick={{ fontSize: 10, fill: "#9FB0D6" }}
+                        tick={{ fontSize: 10, fill: "#6B6474" }}
                         tickLine={false}
                         axisLine={false}
                         width={56}
@@ -364,8 +365,8 @@ export function StocksView() {
                         }}
                       />
                       <Bar dataKey="range" shape={(p: unknown) => <CandleShape {...(p as CandleShapeProps)} />} isAnimationActive={false} />
-                      <Line type="monotone" dataKey="sma50" stroke="#FF7A1A" strokeWidth={1.6} dot={false} connectNulls isAnimationActive={false} />
-                      <Line type="monotone" dataKey="sma200" stroke="#3CC8FF" strokeWidth={1.6} dot={false} connectNulls isAnimationActive={false} />
+                      <Line type="monotone" dataKey="sma50" stroke="#FF422A" strokeWidth={1.6} dot={false} connectNulls isAnimationActive={false} />
+                      <Line type="monotone" dataKey="sma200" stroke="#7C5CE0" strokeWidth={1.6} dot={false} connectNulls isAnimationActive={false} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 )}
@@ -377,7 +378,7 @@ export function StocksView() {
                     <ComposedChart data={series} margin={{ top: 0, right: 60, left: 0, bottom: 0 }} syncId="stk">
                       <XAxis dataKey="date" hide />
                       <YAxis hide />
-                      <Tooltip content={() => null} cursor={{ fill: "rgba(255,255,255,.05)" }} />
+                      <Tooltip content={() => null} cursor={{ fill: "rgba(21,18,26,.04)" }} />
                       <Bar
                         dataKey="v"
                         isAnimationActive={false}
@@ -399,12 +400,12 @@ export function StocksView() {
                 {mounted && (
                   <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={series} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} syncId="stk">
-                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#9FB0D6" }} tickLine={false} axisLine={false} minTickGap={40} />
-                      <YAxis domain={[0, 100]} ticks={[30, 70]} orientation="right" tick={{ fontSize: 10, fill: "#9FB0D6" }} tickLine={false} axisLine={false} width={56} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#6B6474" }} tickLine={false} axisLine={false} minTickGap={40} />
+                      <YAxis domain={[0, 100]} ticks={[30, 70]} orientation="right" tick={{ fontSize: 10, fill: "#6B6474" }} tickLine={false} axisLine={false} width={56} />
                       <ReferenceLine y={70} stroke="rgba(239,68,68,.4)" strokeDasharray="3 3" />
                       <ReferenceLine y={30} stroke="rgba(34,197,94,.4)" strokeDasharray="3 3" />
                       <Tooltip content={() => null} />
-                      <Line type="monotone" dataKey="rsi" stroke="#FFB067" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                      <Line type="monotone" dataKey="rsi" stroke="#FF8A6B" strokeWidth={1.5} dot={false} isAnimationActive={false} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 )}
@@ -425,7 +426,7 @@ export function StocksView() {
               ].map(([k, v], i) => (
                 <GlassPanel key={k} index={i} className="p-3 sm:p-3.5">
                   <p className="font-mono text-[10px] tracking-wider text-u-muted uppercase">{k}</p>
-                  <p className="mt-1 font-grotesk text-base font-bold text-white capitalize tabular-nums">{v}</p>
+                  <p className="mt-1 font-grotesk text-base font-bold text-fg capitalize tabular-nums">{v}</p>
                 </GlassPanel>
               ))}
             </div>
@@ -438,7 +439,7 @@ export function StocksView() {
               >
                 <AnimatePresence mode="wait">
                   {shownNote ? (
-                    <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 text-sm text-white/85">
+                    <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 text-sm text-fg/85">
                       <div>
                         <p className="mb-1 font-mono text-[10px] tracking-wider text-u-orange uppercase">Trend</p>
                         <p>{shownNote.note.trend}</p>
@@ -466,7 +467,7 @@ export function StocksView() {
                     </motion.div>
                   ) : (
                     <p className="text-sm text-u-muted">
-                      Tap <b className="text-white">Analyse</b> for a neutral research note on trend, key levels, risks and what to
+                      Tap <b className="text-fg">Analyse</b> for a neutral research note on trend, key levels, risks and what to
                       monitor. Indicators are computed in code; VOXLUME never places trades.
                     </p>
                   )}
@@ -480,7 +481,7 @@ export function StocksView() {
                 <ul className="space-y-3">
                   {(d?.news?.headlines ?? []).map((n) => (
                     <li key={n.title} className="border-b border-hud-line pb-3 last:border-0 last:pb-0">
-                      <p className="text-sm text-white/90">{n.title}</p>
+                      <p className="text-sm text-fg/90">{n.title}</p>
                       <p className="mt-0.5 font-mono text-[10px] text-u-muted">
                         {n.source} · {istDate(n.publishedAt)}
                       </p>
@@ -494,7 +495,7 @@ export function StocksView() {
       </div>
 
       {/* permanent disclaimer footer */}
-      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 border-t border-hud-line bg-[#060912]/85 py-1.5 text-center font-mono text-[11px] tracking-[0.2em] text-u-peach backdrop-blur md:bottom-0 md:left-[76px]">
+      <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 border-t border-hud-line bg-white/85 py-1.5 text-center font-mono text-[11px] tracking-[0.2em] text-u-peach backdrop-blur md:bottom-0 md:left-[76px]">
         RESEARCH ONLY · NOT FINANCIAL ADVICE
       </div>
     </div>

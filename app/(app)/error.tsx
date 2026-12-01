@@ -15,10 +15,10 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
         <div className="flex justify-center">
           <VoxlumeCore state="idle" size={110} />
         </div>
-        <h1 className="mt-2 font-display text-xl text-white">Something glitched</h1>
+        <h1 className="mt-2 font-display text-xl text-fg">Something glitched</h1>
         <p className="mt-2 text-sm text-u-muted">This screen hit an unexpected error. Your data is safe — try again, or switch to another module.</p>
         {error.digest && <p className="mt-2 font-mono text-[10px] text-u-muted/70">ref {error.digest}</p>}
-        <button onClick={reset} className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-signature px-5 py-2 font-grotesk text-sm font-bold text-ink">
+        <button onClick={reset} className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-signature px-5 py-2 font-grotesk text-sm font-bold text-white">
           <RotateCcw className="size-4" /> Try again
         </button>
       </GlassPanel>

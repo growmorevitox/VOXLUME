@@ -33,7 +33,7 @@ export function SetupCard({
       )}
     >
       <PlugZap className={cn("mx-auto text-u-cyan", compact ? "size-4" : "size-6")} />
-      <p className={cn("font-grotesk font-bold", light ? "text-ink" : "text-white", compact ? "mt-1 text-sm" : "mt-2")}>{service} isn&apos;t connected</p>
+      <p className={cn("font-grotesk font-bold", light ? "text-ink" : "text-fg", compact ? "mt-1 text-sm" : "mt-2")}>{service} isn&apos;t connected</p>
       <p className={cn("mx-auto mt-1 max-w-sm text-xs", light ? "text-slate-600" : "text-u-muted")}>{message ?? `Add your ${service} key in Settings → API keys, then press Save & test.`}</p>
       <Link
         href="/settings#keys"

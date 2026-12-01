@@ -11,9 +11,9 @@ export default function NotFound() {
           <VoxlumeCore state="idle" size={140} />
         </div>
         <p className="mt-3 font-mono text-[11px] tracking-[0.3em] text-u-muted">ERROR 404</p>
-        <h1 className="mt-1 font-display text-2xl text-white">Signal lost</h1>
+        <h1 className="mt-1 font-display text-2xl text-fg">Signal lost</h1>
         <p className="mt-2 text-sm text-u-muted">That page doesn&apos;t exist.</p>
-        <Link href="/core" className="mt-5 inline-block rounded-full bg-signature px-5 py-2.5 font-grotesk text-sm font-bold text-ink">
+        <Link href="/core" className="mt-5 inline-block rounded-full bg-signature px-5 py-2.5 font-grotesk text-sm font-bold text-white">
           Back to VOXLUME
         </Link>
       </div>
