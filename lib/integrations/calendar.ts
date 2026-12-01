@@ -2,8 +2,7 @@ import "server-only";
 import { google, type calendar_v3 } from "googleapis";
 import { apiOpts, googleCtx } from "@/lib/google/client";
 import type { CalendarEvent } from "@/lib/types";
-import { IntegrationError, toIntegrationError } from "./errors";
-import { demoEvents } from "./mocks/calendar";
+import { IntegrationError, notConnected, toIntegrationError } from "./errors";
 
 const TZ = "Asia/Kolkata";
 const istDay = (d: Date | string) => new Date(d).toLocaleDateString("en-CA", { timeZone: TZ });
@@ -24,12 +23,14 @@ function mapEvent(e: calendar_v3.Schema$Event, self?: string): CalendarEvent {
   };
 }
 
-/** Google Calendar adapter (primary calendar, IST). DEMO events when not connected. */
+/** Google Calendar adapter (primary calendar, IST). 409 not_connected until Google is connected. */
+const NOT_CONNECTED = "Google Calendar isn't connected — Settings → Google → Connect Google.";
 export const calendar = {
   async listEvents(range: "today" | "tomorrow" | "week") {
     const [from, to] = range === "today" ? [0, 1] : range === "tomorrow" ? [1, 2] : [0, 7];
     const g = await googleCtx();
-    if (g) {
+    if (!g) throw notConnected("Google Calendar", NOT_CONNECTED);
+    {
       try {
         const res = await google.calendar({ version: "v3", auth: g.auth, ...apiOpts() }).events.list({
           calendarId: "primary",
@@ -45,10 +46,6 @@ export const calendar = {
         throw toIntegrationError("Google Calendar", e);
       }
     }
-    const now = new Date();
-    const lo = istDay(istMidnight(from));
-    const hi = istDay(istMidnight(to - 1));
-    return { demo: true, range, events: demoEvents(now).filter((e) => istDay(e.start) >= lo && istDay(e.start) <= hi) };
   },
 
   /** Create an event (IST). Guests get invites (approval already given upstream). */
@@ -58,7 +55,7 @@ export const calendar = {
     if (Number.isNaN(start.getTime())) throw new IntegrationError("Google Calendar", 400, "upstream", "Invalid start time — use e.g. 2026-12-04T15:00.");
     const end = new Date(start.getTime() + input.durationMin * 60_000);
     const g = await googleCtx();
-    if (!g) return { demo: true, created: false, event: { ...input, start: start.toISOString(), end: end.toISOString() }, note: "DEMO: event not created." };
+    if (!g) throw notConnected("Google Calendar", NOT_CONNECTED);
     try {
       const res = await google.calendar({ version: "v3", auth: g.auth, ...apiOpts() }).events.insert({
         calendarId: "primary",

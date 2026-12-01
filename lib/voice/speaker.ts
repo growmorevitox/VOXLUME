@@ -4,7 +4,7 @@
  * VOXLUME speaker: queues text chunks → /api/tts (ElevenLabs MP3 stream) →
  * <audio> routed through a Web Audio AnalyserNode so the orb can react to
  * real amplitude. The next chunk is fetched while the current one plays.
- * DEMO / errors fall back to the browser's speechSynthesis.
+ * No key / errors fall back to the browser's speechSynthesis.
  */
 type Fetched = { kind: "mp3"; res: Response } | { kind: "browser"; reason?: string };
 

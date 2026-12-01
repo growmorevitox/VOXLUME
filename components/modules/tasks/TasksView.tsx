@@ -87,7 +87,7 @@ function TaskRow({ t, now }: { t: Task; now: Date | null }) {
 }
 
 interface BriefingResult {
-  demo: boolean;
+  notConnected: string[];
   brain: "gemini" | "template";
   spoken: string;
   sections: { id: string; title: string; lines: string[] }[];
@@ -128,7 +128,7 @@ function Briefing() {
   };
 
   return (
-    <GlassPanel title="Daily briefing" icon={<Radio />} index={1} action={b && !b.demo ? <LiveBadge /> : <DemoBadge />}>
+    <GlassPanel title="Daily briefing" icon={<Radio />} index={1} action={b ? (b.notConnected.length ? <DemoBadge label={`${b.notConnected.length} NOT CONNECTED`} /> : <LiveBadge />) : null}>
       <div className="flex items-center gap-4">
         <VoxlumeCore state={speaking ? "speaking" : loading ? "thinking" : "idle"} size={84} getLevel={voice.getLevel} />
         <div className="flex-1">

@@ -70,13 +70,13 @@ export function CoreView() {
     {
       id: "hello",
       role: "voxlume",
-      text: "Namaste Boss — VOXLUME online. Briefing, analytics, meetings, ya watchlist? Bas bolo ya type karo.",
+      text: modes.gemini === "live" ? "Namaste — VOXLUME online. Briefing, analytics, meetings, ya watchlist? Bas bolo ya type karo." : "Namaste — VOXLUME is locked to you. To switch on my brain, open Settings → API keys and add your Gemini key.",
       at: new Date().toISOString(),
     },
   ]);
   const [input, setInput] = useState("");
   const [caption, setCaption] = useState<{ who: "user" | "voxlume"; text: string } | undefined>();
-  const [brain, setBrain] = useState<string>(modes.gemini === "live" ? "GEMINI" : "DEMO BRAIN");
+  const [brain, setBrain] = useState<string>(modes.gemini === "live" ? "GEMINI" : "NO AI KEY");
   const busy = useRef(false);
   const scroller = useRef<HTMLDivElement>(null);
   const msgsRef = useRef(msgs);
@@ -141,7 +141,7 @@ export function CoreView() {
         const s = storeRef.current;
         switch (e.type) {
           case "meta":
-            setBrain(e.brain === "gemini" ? (e.model ?? "GEMINI").toUpperCase() : "DEMO BRAIN");
+            setBrain(e.brain === "gemini" ? (e.model ?? "GEMINI").toUpperCase() : "NO AI KEY");
             break;
           case "step":
             patchMsg(rid, (m) => {

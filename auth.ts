@@ -2,6 +2,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import { open, seal } from "@/lib/crypto/secret-box";
 import { BASE_SCOPES } from "@/lib/google/scopes";
+import { loadRuntimeConfig } from "@/lib/server/runtime-config";
 
 export const googleAuthConfigured = () =>
   Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim() && process.env.AUTH_SECRET?.trim());
@@ -23,7 +24,9 @@ declare module "next-auth" {
  *  - scopes: granted scopes
  * The session sent to the browser only contains name/email/image/scopes — never tokens.
  */
-export const { handlers, auth, signIn, signOut } = NextAuth((): NextAuthConfig => ({
+export const { handlers, auth, signIn, signOut } = NextAuth(async (): Promise<NextAuthConfig> => {
+  await loadRuntimeConfig(); // Google keys may have been saved from Settings
+  return {
   trustHost: true,
   secret: process.env.AUTH_SECRET,
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
@@ -71,4 +74,5 @@ export const { handlers, auth, signIn, signOut } = NextAuth((): NextAuthConfig =
       return session;
     },
   },
-}));
+  };
+});

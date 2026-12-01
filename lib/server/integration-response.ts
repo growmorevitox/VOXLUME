@@ -6,6 +6,7 @@ import { jsonError } from "./http";
 export function integrationErrorResponse(service: string, e: unknown) {
   const err = toIntegrationError(service, e);
   const status = err.status >= 400 ? err.status : err.code === "network" ? 502 : 500;
-  const code = err.code === "auth" ? "unauthorized" : err.code === "rate" ? "rate_limited" : err.code === "scope" ? "forbidden" : err.code;
+  const code =
+    err.code === "setup" ? "not_connected" : err.code === "auth" ? "unauthorized" : err.code === "rate" ? "rate_limited" : err.code === "scope" ? "forbidden" : err.code;
   return jsonError(code as "upstream", err.message, status, { service, kind: err.code });
 }

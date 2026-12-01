@@ -4,7 +4,7 @@ import { getToken } from "next-auth/jwt";
 import { headers } from "next/headers";
 import { googleAuthConfigured } from "@/auth";
 import { open } from "@/lib/crypto/secret-box";
-import { IntegrationError } from "@/lib/integrations/errors";
+import { IntegrationError, notConnected } from "@/lib/integrations/errors";
 
 export interface GoogleCtx {
   email: string;
@@ -57,13 +57,13 @@ async function refreshAccessToken(refreshToken: string) {
 
 /**
  * Authorised Google client for the signed-in owner, or null when Google
- * isn't configured (DEMO). Throws a 401 IntegrationError if not signed in.
+ * isn't configured. Throws a 401 IntegrationError if not signed in.
  */
 export async function googleCtx(): Promise<GoogleCtx | null> {
   if (!googleAuthConfigured()) return null;
   const token = await readJwt();
   const email = typeof token?.email === "string" ? token.email.toLowerCase() : null;
-  if (!token || !email) throw new IntegrationError("Google", 401, "auth", "Not signed in with Google.");
+  if (!token || !email) throw notConnected("Google", "Connect your Google account: Settings → Google → Connect Google.");
 
   let at = typeof token.at === "string" ? token.at : undefined;
   let exp = typeof token.atExp === "number" ? token.atExp : 0;

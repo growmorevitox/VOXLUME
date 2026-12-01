@@ -2,8 +2,9 @@ import "server-only";
 import { snapshot } from "@/lib/market/indicators";
 import { repo } from "@/lib/server/repo";
 import type { Candle, Exchange, NewsItem, WatchItem } from "@/lib/types";
-import { IntegrationError } from "./errors";
-import { demoCandles, demoNews, demoWatchlist } from "./mocks/market";
+import { IntegrationError, notConnected } from "./errors";
+
+const NOT_CONNECTED = "Market data isn't connected — add your Alpha Vantage or Twelve Data key in Settings → Market data.";
 
 /**
  * Market data adapter — RESEARCH ONLY. There is deliberately no order,
@@ -28,7 +29,7 @@ const TD = () => process.env.MARKET_BASE_URL?.trim().replace(/\/$/, "") || "http
 
 export interface Series {
   demo: boolean;
-  provider: MarketProvider | "demo";
+  provider: MarketProvider;
   ticker: string;
   exchange: Exchange;
   candles: Candle[];
@@ -152,10 +153,7 @@ export function normTicker(raw: string) {
 export const market = {
   async series(ticker: string, exchange: Exchange): Promise<Series> {
     const t = normTicker(ticker);
-    if (!marketConfigured()) {
-      const candles = demoCandles(t);
-      return { demo: true, provider: "demo", ticker: t, exchange, candles, asOf: candles.at(-1)!.t, warnings: ["Synthetic demo prices — not real market data."] };
-    }
+    if (!marketConfigured()) throw notConnected("Market data", NOT_CONNECTED);
     const p = marketProvider();
     const r = await cachedState(`mkt:${p}:${exchange}:${t}`, CANDLE_TTL, () => (p === "twelvedata" ? tdDaily(t, exchange) : avDaily(t, exchange)));
     if (!r.candles.length) throw new IntegrationError("Market data", 404, "upstream", "No price history returned for this symbol.");
@@ -168,7 +166,7 @@ export const market = {
     const r = (n: number | null) => (n == null ? null : Math.round(n * 100) / 100);
     return {
       demo: s.demo,
-      note: s.demo ? "Synthetic demo prices — not real market data." : `Daily data via ${s.provider}, as of ${s.asOf}. Research only.`,
+      note: `Daily data via ${s.provider}, as of ${s.asOf}. Research only.`,
       ticker: s.ticker,
       exchange: s.exchange,
       asOf: s.asOf,
@@ -189,7 +187,7 @@ export const market = {
 
   async news(ticker: string, exchange: Exchange = "NSE"): Promise<{ demo: boolean; supported: boolean; headlines: NewsItem[] }> {
     const t = normTicker(ticker);
-    if (!marketConfigured()) return { demo: true, supported: true, headlines: demoNews(t) };
+    if (!marketConfigured()) throw notConnected("Market data", NOT_CONNECTED);
     if (marketProvider() !== "alphavantage" || exchange !== "US") return { demo: false, supported: false, headlines: [] };
     return { demo: false, supported: true, headlines: await cachedState(`news:${exchange}:${t}`, NEWS_TTL, () => avNews(t, exchange)) };
   },
@@ -215,14 +213,8 @@ export const market = {
     return { provider: p, detail: "Key works (used 1 of your daily requests)." };
   },
 
-  /** Stored watchlist (Supabase when configured, otherwise server memory seeded with demo tickers). */
-  async watchlist(): Promise<{ demo: boolean; tickers: WatchItem[] }> {
-    try {
-      const rows = await repo().watchlist.list();
-      if (rows.length) return { demo: !marketConfigured(), tickers: rows };
-    } catch {
-      /* fall through */
-    }
-    return { demo: !marketConfigured(), tickers: demoWatchlist };
+  /** Stored watchlist (Supabase when configured, otherwise server memory). Starts empty. */
+  async watchlist(): Promise<{ demo: boolean; connected: boolean; tickers: WatchItem[] }> {
+    return { demo: false, connected: marketConfigured(), tickers: await repo().watchlist.list() };
   },
 };

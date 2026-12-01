@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-/** Shown wherever mock data is being displayed. */
-export function DemoBadge({ light, className, label = "DEMO" }: { light?: boolean; className?: string; label?: string }) {
+/** Shown when an integration isn't connected yet (or data is only stored locally). */
+export function DemoBadge({ light, className, label = "NOT CONNECTED" }: { light?: boolean; className?: string; label?: string }) {
   return (
     <span
-      title="Showing mock data — add API keys in .env.local to go LIVE"
+      title="Not connected — add the API key in Settings → API keys"
       className={cn(
         "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.16em]",
         light
@@ -33,6 +33,6 @@ export function LiveBadge({ className }: { className?: string }) {
   );
 }
 
-export function ModeBadge({ mode, light }: { mode: "live" | "demo"; light?: boolean }) {
+export function ModeBadge({ mode, light }: { mode: "live" | "off"; light?: boolean }) {
   return mode === "live" ? <LiveBadge /> : <DemoBadge light={light} />;
 }

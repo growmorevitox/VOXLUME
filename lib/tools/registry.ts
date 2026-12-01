@@ -2,7 +2,6 @@ import "server-only";
 import { z } from "zod";
 import { calendar } from "@/lib/integrations/calendar";
 import { calls } from "@/lib/integrations/calls";
-import { geminiConfigured } from "@/lib/integrations/gemini";
 import { market } from "@/lib/integrations/market";
 import { BOT_NAME, recall } from "@/lib/integrations/recall";
 import { youtube } from "@/lib/integrations/youtube";
@@ -24,8 +23,6 @@ async function resolveExchange(t: string, ex?: "NSE" | "BSE" | "US") {
   const wl = await market.watchlist();
   return wl.tickers.find((w) => w.ticker === t.toUpperCase())?.exchange ?? "NSE";
 }
-
-const live = () => geminiConfigured();
 
 /**
  * VOXLUME tool registry. Read-only tools run automatically; tools with
@@ -61,11 +58,9 @@ export const TOOLS = [
     schema: z.object({ topic: z.string().max(200).optional() }),
     needsApproval: false,
     handler: async ({ topic }) => {
-      const { demo, videos } = await youtube.recentVideos(8);
-      const top = [...videos].sort((a, b) => b.views - a.views).slice(0, 4).map((v) => ({ title: v.title, views: v.views, ctr: v.ctr }));
-      return live()
-        ? { demo, topic: topic ?? null, topPerformers: top, instruction: "Write 3-5 specific, non-clickbait ideas with a one-line angle each." }
-        : { demo: true, topic: topic ?? null, topPerformers: top, ideas: youtube.demoIdeas() };
+      const { videos } = await youtube.recentVideos(8);
+      const top = [...videos].sort((a, b) => b.views - a.views).slice(0, 4).map((v) => ({ title: v.title, views: v.views }));
+      return { topic: topic ?? null, topPerformers: top, instruction: "Write 3-5 specific, non-clickbait ideas with a one-line angle each." };
     },
   }),
   defineTool({
@@ -76,10 +71,11 @@ export const TOOLS = [
       length: z.enum(["short", "10min", "18min"]).default("10min").describe("short = ≤60s Short; 10min; 18min"),
     }),
     needsApproval: false,
-    handler: async ({ idea, length }) =>
-      live()
-        ? { idea, length, instruction: "Write: 3 hooks, 3 titles (<70 chars), outline, description with chapters, 8-12 tags, 3 thumbnail texts (≤3 words)." }
-        : { demo: true, idea, length, script: youtube.demoScript() },
+    handler: async ({ idea, length }) => ({
+      idea,
+      length,
+      instruction: "Write: 3 hooks, 3 titles (<70 chars), outline, description with chapters, 8-12 tags, 3 thumbnail texts (≤3 words).",
+    }),
   }),
   defineTool({
     name: "draft_comment_replies",
@@ -250,23 +246,31 @@ export const TOOLS = [
     schema: z.object({}),
     needsApproval: false,
     handler: async (_i, ctx) => {
+      // Each source is optional: anything not connected yet is listed in `notConnected` and skipped.
+      const notConnected: string[] = [];
+      const soft = <T,>(name: string, p: Promise<T>) =>
+        p.catch((e: unknown) => {
+          notConnected.push(name);
+          if (!(e instanceof Error) || !("code" in e) || (e as { code?: string }).code !== "setup") console.warn(`[briefing] ${name}:`, (e as Error)?.message);
+          return null;
+        });
       const [events, stats, log, wl] = await Promise.all([
-        calendar.listEvents("today"),
-        youtube.analytics(7),
-        calls.log(10),
-        market.watchlist(),
+        soft("Google Calendar", calendar.listEvents("today")),
+        soft("YouTube", youtube.analytics(7)),
+        soft("Calls", calls.log(10)),
+        soft("Market data", market.watchlist()),
       ]);
       // Watchlist movers for the briefing (cached series; failures are skipped).
-      const snaps = (await Promise.all(wl.tickers.slice(0, 8).map((t) => market.snapshot(t.ticker, t.exchange).catch(() => null)))).filter(
+      const snaps = (await Promise.all((wl?.connected ? wl.tickers : []).slice(0, 8).map((t) => market.snapshot(t.ticker, t.exchange).catch(() => null)))).filter(
         (x): x is NonNullable<typeof x> => x !== null,
       );
       const day = 86_400_000;
       return {
-        demo: events.demo || stats.demo || log.demo || wl.demo,
+        notConnected,
         nowIST: ctx.now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
-        events: events.events.map((e) => ({ title: e.title, start: e.start, meet: Boolean(e.meetUrl) })),
-        youtube7d: { views: stats.views, watchHours: stats.watchHours, netSubscribers: stats.netSubscribers },
-        calls24h: log.calls
+        events: (events?.events ?? []).map((e) => ({ title: e.title, start: e.start, meet: Boolean(e.meetUrl) })),
+        youtube7d: stats ? { views: stats.views, watchHours: stats.watchHours, netSubscribers: stats.netSubscribers } : null,
+        calls24h: (log?.calls ?? [])
           .filter((c) => ctx.now.getTime() - new Date(c.startedAt).getTime() < day)
           .map((c) => ({ caller: c.caller, intent: c.intent, missed: c.missed })),
         topMovers: snaps.sort((a, b) => Math.abs(b.changePct ?? 0) - Math.abs(a.changePct ?? 0)).slice(0, 2).map((s) => ({ ticker: s.ticker, changePct: s.changePct })),

@@ -6,7 +6,7 @@ import type { ActionLogEntry, Approval, CallRecord, Exchange, MeetingRecord, Mem
 /**
  * Persistence for VOXLUME. Supabase (Postgres, service-role key, RLS on) when
  * SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are set; otherwise an in-process
- * store (DEMO — memories/tasks then live in the browser's localStorage).
+ * store (no Supabase — memories/tasks then live in the browser's localStorage).
  */
 export interface Repo {
   kind: "supabase" | "memory";
@@ -56,7 +56,7 @@ export interface Repo {
 
 export const supabaseConfigured = () => Boolean(process.env.SUPABASE_URL?.trim() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim());
 
-/* ───────────────────────── in-process (DEMO) ───────────────────────── */
+/* ───────────────────────── in-process (no Supabase) ───────────────────────── */
 function memoryRepo(): Repo {
   type Db = { m: Memory[]; t: Task[]; a: Map<string, Approval>; l: ActionLogEntry[]; s: Map<string, unknown>; c: Map<string, CallRecord>; mt: Map<string, MeetingRecord>; w: WatchItem[] };
   const g = globalThis as unknown as { __voxlumeMem?: Db };
@@ -358,15 +358,19 @@ function supabaseRepo(sb: SupabaseClient): Repo {
   };
 }
 
-let cached: Repo | null = null;
+let cached: { sig: string; repo: Repo } | null = null;
 export function repo(): Repo {
-  if (cached) return cached;
+  // Re-create when the Supabase keys change (they can be edited in Settings).
+  const sig = supabaseConfigured() ? `${process.env.SUPABASE_URL}|${process.env.SUPABASE_SERVICE_ROLE_KEY?.slice(-8)}` : "memory";
+  if (cached?.sig === sig) return cached.repo;
+  let r: Repo;
   if (supabaseConfigured()) {
     const sb = createClient(process.env.SUPABASE_URL!.trim(), process.env.SUPABASE_SERVICE_ROLE_KEY!.trim(), {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       global: { headers: { "x-client-info": "voxlume-server" } },
     });
-    cached = supabaseRepo(sb);
-  } else cached = memoryRepo();
-  return cached;
+    r = supabaseRepo(sb);
+  } else r = memoryRepo();
+  cached = { sig, repo: r };
+  return r;
 }

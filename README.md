@@ -2,8 +2,8 @@
 
 **A personal, voice-first AI command center for a content creator.** Talk to a glowing orange-and-cyan AI core that runs your YouTube channel analytics, Google Calendar meetings (with an AI note-taker), an AI phone receptionist, a research-only stock dashboard, long-term memory, tasks and a spoken daily briefing.
 
-- **Works instantly with zero API keys** — everything runs in **DEMO mode** with realistic sample data (every demo screen shows a `DEMO` badge).
-- **Add keys one at a time** — each integration switches to `LIVE` on its own.
+- **Private & locked** — the whole site (pages *and* APIs) is behind an admin username + password (and/or your Google account). Nobody else can use your API keys.
+- **Add keys from the website** — paste each key in **Settings → API keys**, press **Save & test**. Keys are encrypted on the server; each integration switches to `LIVE` on its own. No demo/sample data: anything not connected shows a "Connect in Settings" card.
 - **You stay in control** — anything that publishes, invites, calls or uploads waits for your **Approve / Edit / Cancel**, and a **Pause VOXLUME** switch blocks every action.
 
 ---
@@ -11,7 +11,7 @@
 ## Contents
 
 1. [Quick start](#1-quick-start)
-2. [How DEMO and LIVE mode work](#2-how-demo-and-live-mode-work)
+2. [Login, lock & API keys](#2-login-lock--api-keys)
 3. [API setup guides](#3-api-setup-guides)
    - [AUTH_SECRET](#31-auth_secret-required-for-sign-in) · [Gemini](#32-gemini-ai-brain) · [ElevenLabs](#33-elevenlabs-voice) · [Google (sign-in, YouTube, Calendar)](#34-google-oauth-youtube--calendar) · [Supabase](#35-supabase-database) · [Recall.ai](#36-recallai-meeting-note-taker) · [Calls (Vapi / ElevenLabs Agents + Twilio)](#37-ai-phone-receptionist-vapi-or-elevenlabs-agents--twilio) · [Market data](#38-market-data-research-only)
 4. [Using VOXLUME](#4-using-voxlume)
@@ -34,16 +34,18 @@ cd voxlume
 # 2. Install dependencies
 npm install
 
-# 3. Create your local settings file (all values are optional)
+# 3. Create your local settings file
 cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
 
-# 4. (Optional) add API keys to .env.local — see section 3
+# 4. Create your admin login (prints ADMIN_USERNAME / ADMIN_PASSWORD_HASH / AUTH_SECRET lines)
+node -e "const c=require('crypto');const u=process.argv[1],p=process.argv[2],s=c.randomBytes(16);console.log('ADMIN_USERNAME='+u+'\nADMIN_PASSWORD_HASH=scrypt$'+s.toString('base64url')+'$'+c.scryptSync(p,s,64,{N:16384,r:8,p:1}).toString('base64url')+'\nAUTH_SECRET='+c.randomBytes(32).toString('base64url'))" "myadmin" "my-long-password"
+#    → paste the three lines into .env.local
 
 # 5. Start the app
 npm run dev
 ```
 
-Open **http://localhost:3000** — you'll land on the **Core** screen in DEMO mode.
+Open **http://localhost:3000**, sign in with your admin username + password, then go to **Settings → API keys**.
 
 | Command          | What it does                                   |
 | ---------------- | ---------------------------------------------- |
@@ -56,9 +58,23 @@ Open **http://localhost:3000** — you'll land on the **Core** screen in DEMO mo
 
 ---
 
-## 2. How DEMO and LIVE mode work
+## 2. Login, lock & API keys
 
-Each integration is independent. With no key it uses safe sample data; once its keys are present it goes `LIVE`. **Settings → Integrations** shows the status of each one and has a **Test connection** button (and **Test all**) that calls `/api/health/<service>` and reports `LIVE`, `DEMO` or `ERROR` with a plain-English message.
+**The site is always locked.** `proxy.ts` blocks every page and API for visitors who aren't signed in (pages redirect to `/signin`, APIs return `401`). Only the webhook endpoints (which verify their own signatures) and the sign-in page are public.
+
+Two ways in:
+
+1. **Admin username + password** — set `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt hash, see Quick start) and `AUTH_SECRET` as environment variables. The plain password is never stored anywhere. Login is rate-limited (5 tries / 10 min per IP); the session is an httpOnly signed cookie valid for 7 days.
+2. **Google** (optional, after you add Google keys) — only the account in `ALLOWED_EMAIL` can sign in. While signed in as admin, **Settings → Connect Google** links your YouTube/Calendar account.
+
+**API keys from the website.** Every integration card in **Settings** has its key fields and a **Save & test** button. Saved keys are encrypted with AES-256-GCM (key derived from `AUTH_SECRET`) and stored:
+
+- on **Vercel** — in a **private Vercel Blob** store connected to the project (`BLOB_READ_WRITE_TOKEN` is added automatically when you connect the store);
+- locally — in `.voxlume/secrets.enc` (git-ignored).
+
+Keys set as real environment variables always win and show as `ENV` (read-only) in Settings. The browser only ever receives masked previews like `AIz••••abcd`.
+
+**Test connection** (and **Test all**) calls `/api/health/<service>` and reports `LIVE`, `OFF` or `ERROR` with a plain-English message.
 
 | Integration            | Unlocks                                                    | Env vars                                                                              | Free tier?                                    |
 | ---------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------- |
@@ -70,7 +86,7 @@ Each integration is independent. With no key it uses safe sample data; once its 
 | **Calls**              | AI phone receptionist + call log                           | `CALLS_PROVIDER`, `VAPI_*` or `ELEVENLABS_AGENT_*`, `CALLS_WEBHOOK_SECRET`            | Paid (minutes + Twilio number)                |
 | **Market data**        | Real prices, indicators, headlines                         | `MARKET_PROVIDER`, `MARKET_API_KEY`, `MARKET_OUTPUTSIZE`                              | Yes (very limited — see 3.8)                  |
 
-Without Supabase, memories and tasks live in your **browser** (localStorage), and approvals / the action log live in the **server's memory** (they reset when the server restarts).
+Without Supabase, memories and tasks live in your **browser** (localStorage), and approvals / the action log live in the **server's memory** (they reset when the server restarts). Not-connected integrations return `409 not_connected` and the UI shows a "Connect in Settings" card.
 
 ---
 
@@ -155,7 +171,7 @@ If `ALLOWED_EMAIL` is empty, VOXLUME refuses everyone (fails closed).
 
 Security: every table has **Row Level Security enabled with no policies**, and the public `anon`/`authenticated` roles have no table privileges — only the server (service-role key) can read or write. **Never** put the service-role key in a `NEXT_PUBLIC_` variable.
 
-Once configured, memories, tasks, approvals, the action log, the Pause switch, calls, meetings, the watchlist and the market-data cache are stored in Postgres. (Existing browser-only demo data is not migrated.)
+Once configured, memories, tasks, approvals, the action log, the Pause switch, calls, meetings, the watchlist and the market-data cache are stored in Postgres. (Existing browser-only data is not migrated.)
 
 ### 3.6 Recall.ai (meeting note-taker)
 

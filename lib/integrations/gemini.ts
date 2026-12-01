@@ -5,7 +5,7 @@ import { toIntegrationError } from "./errors";
 /** Default when GEMINI_MODEL is unset: the current stable Flash model. */
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
-let client: GoogleGenAI | null = null;
+let client: { key: string; ai: GoogleGenAI } | null = null;
 
 export function geminiConfigured() {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -17,8 +17,9 @@ export function geminiModel() {
 
 export function gemini(): GoogleGenAI {
   if (!geminiConfigured()) throw new Error("GEMINI_API_KEY is not set");
-  client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY!.trim() });
-  return client;
+  const key = process.env.GEMINI_API_KEY!.trim();
+  if (client?.key !== key) client = { key, ai: new GoogleGenAI({ apiKey: key }) }; // key changed in Settings → new client
+  return client.ai;
 }
 
 /** One-shot structured generation (JSON validated by the caller's Zod schema). */

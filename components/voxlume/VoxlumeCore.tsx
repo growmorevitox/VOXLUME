@@ -11,7 +11,7 @@ export interface VoxlumeCoreProps {
   /**
    * Returns the current audio level 0..1 (TTS output while speaking, mic while
    * listening). Wired to a Web Audio AnalyserNode in Phase 3. When omitted a
-   * gentle synthetic level is used so the orb still feels alive in DEMO mode.
+   * gentle synthetic level is used so the orb still feels alive with the browser voice.
    */
   getLevel?: () => number;
 }
@@ -65,7 +65,7 @@ export function VoxlumeCore({ state = "idle", size = 320, className, getLevel }:
     let lastShock = 0;
     const t0 = performance.now();
     const synth = (t: number) => {
-      // syllable-ish envelope for demo mode
+      // syllable-ish envelope for the browser voice
       const s = (t - t0) / 1000;
       const env = Math.max(0, Math.sin(s * 7.3) * 0.5 + Math.sin(s * 3.1 + 1) * 0.35 + Math.sin(s * 13.7) * 0.15);
       return state === "speaking" ? env : env * 0.4;

@@ -9,7 +9,7 @@ export async function guard(req: Request) {
   return (await requireOwner(req)) ?? limit(req, "crud", 120);
 }
 
-/** In DEMO (no Supabase) the browser's localStorage is the source of truth. */
+/** Without Supabase the browser's localStorage is the source of truth. */
 export const localMode = () => (supabaseConfigured() ? null : Response.json({ local: true, items: [] }));
 
 export async function body<T extends z.ZodType>(req: Request, schema: T): Promise<z.infer<T> | Response> {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -10,6 +11,7 @@ import {
   Database,
   KeyRound,
   LineChart,
+  LogIn,
   Loader2,
   Mic2,
   PauseOctagon,
@@ -21,25 +23,27 @@ import {
 } from "lucide-react";
 import { GlassPanel, ModeBadge, StepChip } from "@/components/voxlume";
 import { apiGet } from "@/lib/api-client";
+import { useApi } from "@/lib/use-api";
+import { KeyEditor, type KeysResponse } from "./KeyEditor";
 import type { HealthResult } from "@/lib/server/health-types";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useModes, useOwner, useVoxlume, type Modes } from "@/lib/store/voxlume-store";
-import { grantUploadScope, signOutAction } from "@/app/actions/auth";
+import { connectGoogle, grantUploadScope, signOutAction } from "@/app/actions/auth";
 import { UPLOAD_SCOPE } from "@/lib/google/scopes";
 import { istDate, istTime } from "@/lib/time";
 import { useVoice } from "@/lib/voice/voice-context";
 import { cn } from "@/lib/utils";
 import { HudButton } from "../shared";
 
-const SERVICES: { id: keyof Modes; name: string; desc: string; icon: React.ElementType; keys: string[] }[] = [
-  { id: "gemini", name: "Gemini", desc: "AI brain · function calling", icon: Brain, keys: ["GEMINI_API_KEY", "GEMINI_MODEL"] },
-  { id: "elevenlabs", name: "ElevenLabs", desc: "Voice output & STT fallback", icon: Volume2, keys: ["ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID", "ELEVENLABS_MODEL_ID"] },
-  { id: "google", name: "Google", desc: "Sign-in · YouTube · Calendar", icon: Calendar, keys: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "AUTH_SECRET", "ALLOWED_EMAIL"] },
-  { id: "supabase", name: "Supabase", desc: "Database · persistent storage", icon: Database, keys: ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"] },
-  { id: "recall", name: "Recall.ai", desc: "Meeting note-taker bot", icon: Video, keys: ["RECALL_API_KEY", "RECALL_REGION", "RECALL_WEBHOOK_SECRET"] },
-  { id: "calls", name: "Calls", desc: "Vapi or ElevenLabs Agents + Twilio", icon: Phone, keys: ["CALLS_PROVIDER", "VAPI_API_KEY", "VAPI_ASSISTANT_ID", "VAPI_PHONE_NUMBER_ID", "CALLS_WEBHOOK_SECRET"] },
-  { id: "market", name: "Market Data", desc: "Quotes · OHLCV · news", icon: LineChart, keys: ["MARKET_PROVIDER", "MARKET_API_KEY"] },
+const SERVICES: { id: keyof Modes; name: string; desc: string; icon: React.ElementType; help: string }[] = [
+  { id: "gemini", name: "Gemini", desc: "AI brain · function calling", icon: Brain, help: "aistudio.google.com → Get API key" },
+  { id: "elevenlabs", name: "ElevenLabs", desc: "Voice output & STT fallback", icon: Volume2, help: "elevenlabs.io → Profile → API keys; Voice ID from Voices" },
+  { id: "google", name: "Google", desc: "YouTube · Calendar (OAuth)", icon: Calendar, help: "console.cloud.google.com → Credentials → OAuth client (Web)" },
+  { id: "supabase", name: "Supabase", desc: "Database · persistent storage", icon: Database, help: "supabase.com → Project settings → API" },
+  { id: "recall", name: "Recall.ai", desc: "Meeting note-taker bot", icon: Video, help: "recall.ai dashboard → API keys" },
+  { id: "calls", name: "Calls", desc: "Vapi or ElevenLabs Agents + Twilio", icon: Phone, help: "dashboard.vapi.ai → API keys · Assistants · Phone numbers" },
+  { id: "market", name: "Market Data", desc: "Quotes · OHLCV · news", icon: LineChart, help: "alphavantage.co or twelvedata.com → free API key" },
 ];
 
 function ErrorBadge() {
@@ -63,8 +67,14 @@ function Toggle({ label, desc, checked, onChange, danger }: { label: string; des
   );
 }
 
-export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boolean>; voiceIdMasked: string | null }) {
+export function SettingsView() {
   const modes = useModes();
+  const router = useRouter();
+  const keysApi = useApi<KeysResponse>("/api/settings/keys");
+  const [keysOverride, setKeysOverride] = useState<KeysResponse | null>(null);
+  const keyData = keysOverride ?? keysApi.data;
+  const voiceIdMasked = keyData?.keys.find((k) => k.key === "ELEVENLABS_VOICE_ID")?.preview || null;
+  const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin));
   const { settings, updateSettings, actionLog, toast, setOrb } = useVoxlume();
   const voice = useVoice();
   const owner = useOwner();
@@ -106,6 +116,12 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
     });
   };
   const errors = Object.values(health).filter((h) => h?.status === "error") as HealthResult[];
+  const onKeysSaved = async (id: keyof Modes, name: string, r: KeysResponse) => {
+    setKeysOverride(r);
+    router.refresh(); // re-read which integrations are connected
+    toast({ tone: "success", title: `${name} keys saved`, body: "Encrypted on the server. Testing the connection…" });
+    await test(id, name);
+  };
 
   return (
     <div className="space-y-5">
@@ -133,36 +149,65 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
       </GlassPanel>
 
       {owner && (
-        <GlassPanel title="Google account" icon={<Calendar />}>
+        <GlassPanel title="Account & Google" icon={<Calendar />}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-grotesk text-sm font-bold text-white">{owner.name}</p>
-              <p className="font-mono text-xs text-u-muted">{owner.email}</p>
+              <p className="font-grotesk text-sm font-bold text-white">{owner.admin ? "Admin (username + password)" : owner.name}</p>
+              <p className="font-mono text-xs text-u-muted">
+                {owner.google ? `Google: ${owner.email}` : modes.google === "live" ? "Google not connected yet" : "Google keys not added yet (see the Google card below)"}
+              </p>
             </div>
-            <form action={signOutAction}>
-              <HudButton>Sign out</HudButton>
-            </form>
+            <div className="flex flex-wrap gap-2">
+              {modes.google === "live" && !owner.google && (
+                <form action={connectGoogle}>
+                  <HudButton variant="gradient">
+                    <LogIn /> Connect Google
+                  </HudButton>
+                </form>
+              )}
+              <form action={signOutAction}>
+                <HudButton>Sign out</HudButton>
+              </form>
+            </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {owner.scopes
-              .filter((s) => s.startsWith("https://"))
-              .map((s) => (
-                <span key={s} className="rounded-full border border-u-success/40 bg-u-success/10 px-2 py-0.5 font-mono text-[10px] text-u-success">
-                  {s.replace("https://www.googleapis.com/auth/", "")}
-                </span>
-              ))}
-          </div>
+          {owner.google && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {owner.scopes
+                .filter((s) => s.startsWith("https://"))
+                .map((s) => (
+                  <span key={s} className="rounded-full border border-u-success/40 bg-u-success/10 px-2 py-0.5 font-mono text-[10px] text-u-success">
+                    {s.replace("https://www.googleapis.com/auth/", "")}
+                  </span>
+                ))}
+            </div>
+          )}
+          {modes.google === "live" && !owner.google && (
+            <p className="mt-3 text-xs text-u-muted">
+              Connect the Google account that owns your YouTube channel. The OAuth redirect URI must be{" "}
+              <code className="text-u-cyan">{origin}/api/auth/callback/google</code>.
+            </p>
+          )}
         </GlassPanel>
       )}
 
       {/* integrations */}
       <section>
         <div className="mb-3 flex items-center justify-between px-1">
-          <h2 className="font-mono text-[11px] tracking-[0.22em] text-u-muted uppercase">Integrations</h2>
+          <h2 id="keys" className="scroll-mt-20 font-mono text-[11px] tracking-[0.22em] text-u-muted uppercase">Integrations · API keys</h2>
           <HudButton className="py-1 text-xs" onClick={() => void test("all", "All")} disabled={testing.has("all")}>
             {testing.has("all") ? <Loader2 className="animate-spin" /> : <Activity />} Test all
           </HudButton>
         </div>
+        {keyData?.storage === "none" && (
+          <p role="alert" className="mb-3 rounded-2xl border border-u-orange/40 bg-u-orange/10 p-3 text-sm text-u-peach">
+            Saving keys from this page needs a private Vercel Blob store connected to this project (it holds the encrypted keys). Until then, keys can only be set as
+            Vercel environment variables.
+          </p>
+        )}
+        <p className="mb-3 px-1 text-xs text-u-muted">
+          Paste a key and press <b className="text-white">Save &amp; test</b>. Keys are encrypted (AES-256-GCM) on the server and never shown again — only a masked preview.
+          Keys marked <span className="text-u-cyan">ENV</span> come from Vercel and are changed there.
+        </p>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {SERVICES.map((s, i) => (
             <GlassPanel key={s.id} index={i} className="flex flex-col">
@@ -170,18 +215,21 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
                 <span className="grid size-9 place-items-center rounded-xl bg-white/5 text-u-cyan">
                   <s.icon className="size-4.5" />
                 </span>
-                {health[s.id]?.status === "error" ? <ErrorBadge /> : <ModeBadge mode={health[s.id]?.status === "demo" ? "demo" : health[s.id]?.status === "live" ? "live" : modes[s.id]} />}
+                {health[s.id]?.status === "error" ? <ErrorBadge /> : <ModeBadge mode={health[s.id]?.status === "off" ? "off" : health[s.id]?.status === "live" ? "live" : modes[s.id]} />}
               </div>
               <p className="mt-3 font-grotesk text-base font-bold text-white">{s.name}</p>
               <p className="text-xs text-u-muted">{s.desc}</p>
-              <ul className="mt-3 space-y-1 font-mono text-[10px]">
-                {s.keys.map((k) => (
-                  <li key={k} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-u-muted">{k}</span>
-                    <span className={env[k] ? "text-u-success" : "text-white/30"}>{env[k] ? "set ••••" : "—"}</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-1 font-mono text-[10px] text-white/35">{s.help}</p>
+              {keyData ? (
+                <KeyEditor
+                  keys={keyData.keys.filter((k) => k.service === s.id)}
+                  storage={keyData.storage}
+                  onSaved={(r) => onKeysSaved(s.id, s.name, r)}
+                  onError={(e) => toast({ tone: "error", title: `${s.name}: couldn't save`, body: (e as Error).message })}
+                />
+              ) : (
+                <div className="mt-3 h-20 animate-pulse rounded-xl bg-white/5" />
+              )}
               {health[s.id] && (
                 <div
                   className={cn(
@@ -195,7 +243,7 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
                       ⚠ {w}
                     </p>
                   ))}
-                  {health[s.id]!.status !== "demo" && <p className="mt-1 font-mono text-[10px] text-u-muted">{health[s.id]!.latencyMs} ms</p>}
+                  {health[s.id]!.status !== "off" && <p className="mt-1 font-mono text-[10px] text-u-muted">{health[s.id]!.latencyMs} ms</p>}
                 </div>
               )}
               <div className="mt-auto pt-4">
@@ -213,7 +261,7 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
           <div className="space-y-4">
             <div className="flex items-center justify-between rounded-2xl border border-hud-line bg-white/[0.03] p-3.5 font-mono text-xs">
               <span className="text-u-muted">ELEVENLABS_VOICE_ID</span>
-              <span className="text-white">{voiceIdMasked ?? "not set · browser demo voice"}</span>
+              <span className="text-white">{voiceIdMasked ?? "not set · browser voice"}</span>
             </div>
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-hud-line bg-white/[0.03] p-3.5">
               <span className="font-mono text-xs text-u-muted">Voice input language</span>
@@ -253,7 +301,7 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
                 <PlayCircle /> {voice.speaking ? "Stop" : "Test voice"}
               </HudButton>
               <span className="font-mono text-[10px] text-u-muted">
-                {modes.elevenlabs === "live" ? "ElevenLabs · streamed MP3" : "Browser voice (DEMO) · add ElevenLabs keys for the real voice"}
+                {modes.elevenlabs === "live" ? "ElevenLabs · streamed MP3" : "Browser voice · add ElevenLabs keys for the real voice"}
               </span>
             </div>
           </div>
@@ -268,7 +316,7 @@ export function SettingsView({ env, voiceIdMasked }: { env: Record<string, boole
                   ? uploadGranted
                     ? "youtube.upload granted ✓ — each upload still needs your approval."
                     : "Turning this on asks Google for the youtube.upload permission."
-                  : "DEMO: uploads are simulated. Each upload still needs approval."
+                  : "Connect Google first. Each upload always needs your approval."
               }
               checked={settings.allowUploads}
               onChange={setAllowUploads}

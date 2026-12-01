@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { calls, provider, type ElevenEvent, type VapiMessage } from "@/lib/integrations/calls";
 import { jsonError, limit } from "@/lib/server/http";
+import { loadRuntimeConfig } from "@/lib/server/runtime-config";
 import { serverState } from "@/lib/server/state";
 import { verifyElevenLabs, verifySharedSecret } from "@/lib/server/webhook-verify";
 
@@ -15,6 +16,7 @@ import { verifyElevenLabs, verifySharedSecret } from "@/lib/server/webhook-verif
 export async function POST(req: Request) {
   const limited = limit(req, "webhook-calls", 600);
   if (limited) return limited;
+  await loadRuntimeConfig(); // webhook secrets may be saved from Settings
   const raw = await req.text();
   const secret = process.env.CALLS_WEBHOOK_SECRET?.trim();
   if (!secret) return jsonError("forbidden", "Webhook secret not configured", 503);

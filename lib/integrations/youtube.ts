@@ -5,13 +5,12 @@ import { hasScope, UPLOAD_SCOPE } from "@/lib/google/scopes";
 import { cached, invalidate } from "@/lib/server/cache";
 import { hashString } from "@/lib/seeded";
 import type { ChannelInfo, DailyStat, Video, YtComment } from "@/lib/types";
-import { IntegrationError, toIntegrationError } from "./errors";
-import { demoChannel, demoComments, demoDailyStats, demoIdeas, demoScheduled, demoScript, demoVideos } from "./mocks/youtube";
+import { IntegrationError, notConnected, toIntegrationError } from "./errors";
 
 /**
  * YouTube adapter (Data API v3 + Analytics API v2 via googleapis).
- * Every function returns `{ demo, ... }`: live data when Google is configured
- * and the owner is signed in, the DEMO channel otherwise.
+ * Every function returns real data for the connected Google account, or throws a
+ * "not connected" error (the UI then shows a setup card). There is no sample data.
  */
 const TEN_MIN = 10 * 60_000;
 const istDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -23,9 +22,11 @@ const parseDuration = (iso?: string | null) => {
   return m ? (+(m[1] ?? 0)) * 86400 + (+(m[2] ?? 0)) * 3600 + (+(m[3] ?? 0)) * 60 + +(m[4] ?? 0) : 0;
 };
 
-async function live<T>(fn: (g: GoogleCtx) => Promise<T>): Promise<T | null> {
+const NOT_SET_UP = "YouTube isn't connected. Add your Google OAuth keys in Settings → Google, then connect your account.";
+
+async function live<T>(fn: (g: GoogleCtx) => Promise<T>): Promise<T> {
   const g = await googleCtx();
-  if (!g) return null;
+  if (!g) throw notConnected("YouTube", NOT_SET_UP);
   try {
     return await fn(g);
   } catch (e) {
@@ -79,7 +80,7 @@ function mapVideo(v: youtube_v3.Schema$Video, retention?: number): Video {
 export const youtube = {
   async channelStats() {
     const r = await live(async (g) => (await myChannel(g)).info);
-    return r ? { demo: false, channel: r } : { demo: true, channel: demoChannel };
+    return { demo: false, channel: r };
   },
 
   /** Daily rows for the last `days` days (cached 10 min). */
@@ -106,7 +107,7 @@ export const youtube = {
         );
       }),
     );
-    return r ? { demo: false, daily: r } : { demo: true, daily: demoDailyStats(new Date(), days) };
+    return { demo: false, daily: r };
   },
 
   /** Watch hours over the last 365 days (monetization progress). */
@@ -117,9 +118,7 @@ export const youtube = {
         return Math.round(Number(res.data.rows?.[0]?.[0] ?? 0) / 60);
       }),
     );
-    if (r != null) return { demo: false, hours: r };
-    const d = demoDailyStats(new Date(), 180);
-    return { demo: true, hours: Math.round((d.reduce((s, x) => s + x.watchHours, 0) / d.length) * 365) };
+    return { demo: false, hours: r };
   },
 
   async analytics(rangeDays: number) {
@@ -168,7 +167,7 @@ export const youtube = {
         };
       }),
     );
-    return r ? { demo: false, ...r } : { demo: true, videos: demoVideos().slice(0, limit), scheduled: [demoScheduled()] };
+    return { demo: false, ...r };
   },
 
   async comments(videoId?: string) {
@@ -201,13 +200,9 @@ export const youtube = {
         };
       });
     });
-    if (r) return { demo: false, comments: r };
-    const all = demoComments();
-    return { demo: true, comments: videoId ? all.filter((c) => c.videoId === videoId) : all };
+    return { demo: false, comments: r };
   },
 
-  demoIdeas: () => demoIdeas,
-  demoScript: () => demoScript,
 
   /** Publish a reply (owner-approved). Scope: youtube.force-ssl. */
   async postReply(commentId: string, text: string) {
@@ -215,7 +210,7 @@ export const youtube = {
       const res = await yt(g).comments.insert({ part: ["snippet"], requestBody: { snippet: { parentId: commentId, textOriginal: text } } });
       return { posted: true, replyId: res.data.id, commentId };
     });
-    return r ? { demo: false, ...r } : { demo: true, posted: false, commentId, text, note: "DEMO: reply not posted." };
+    return { demo: false, ...r };
   },
 
   /**
@@ -233,7 +228,7 @@ export const youtube = {
     fileSize?: number;
   }) {
     const g = await googleCtx();
-    if (!g) return { demo: true, scheduled: false, note: "DEMO: nothing uploaded. Connect Google with Allow Uploads." };
+    if (!g) throw notConnected("YouTube", NOT_SET_UP);
     if (!hasScope(g.scopes, UPLOAD_SCOPE))
       throw new IntegrationError("YouTube", 403, "scope", "YouTube: upload permission not granted — enable Allow Uploads in Settings and approve Google's consent screen.");
     const publishAt = new Date(`${meta.date}T${meta.time}:00+05:30`);

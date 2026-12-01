@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { generateJSON, geminiConfigured } from "@/lib/integrations/gemini";
-import { demoResearchNote } from "@/lib/market/demo-note";
+import { templateResearchNote } from "@/lib/market/template-note";
 import type { IndicatorSnapshot } from "@/lib/market/indicators";
 import type { NewsItem } from "@/lib/types";
 
@@ -49,7 +49,7 @@ export async function researchNote(input: {
   headlines: NewsItem[];
   demo: boolean;
 }): Promise<{ note: ResearchNote; brain: "gemini" | "template"; scrubbed: boolean }> {
-  if (!geminiConfigured()) return { note: demoResearchNote(input.ticker, input.snap, input.currency), brain: "template", scrubbed: false };
+  if (!geminiConfigured()) return { note: templateResearchNote(input.ticker, input.snap, input.currency), brain: "template", scrubbed: false };
 
   const schema = (() => {
     const s = z.toJSONSchema(Note) as Record<string, unknown>;

@@ -39,11 +39,10 @@ export function ApprovalCard({ approval, compact }: { approval: Approval; compac
     const d = await decideApproval(approval.id, status, payload);
     setBusy(false);
     if (!d) return;
-    const demo = (d.result as { demo?: boolean } | undefined)?.demo;
     toast({
       tone: status === "approved" ? "success" : "info",
-      title: status === "approved" ? (demo ? "Approved — demo run" : "Approved & executed") : "Cancelled",
-      body: status === "approved" ? (demo ? `${approval.tool} ran in DEMO mode — nothing was sent externally.` : approval.title) : approval.title,
+      title: status === "approved" ? "Approved & executed" : "Cancelled",
+      body: approval.title,
     });
   };
 

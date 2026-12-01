@@ -111,7 +111,7 @@ export function GradientBar({ value, light, className }: { value: number; light?
   );
 }
 
-/** Generated thumbnail (no external images in demo mode). */
+/** Generated thumbnail (fallback when a video has no thumbnail). */
 export function Thumb({ title, hue, duration, className, src }: { title: string; hue: number; duration?: string; className?: string; src?: string }) {
   return (
     <div

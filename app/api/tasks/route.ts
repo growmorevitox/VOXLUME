@@ -3,7 +3,7 @@ import { body, guard, idParam, localMode, run } from "@/lib/server/crud";
 import { jsonError } from "@/lib/server/http";
 import { repo } from "@/lib/server/repo";
 
-/** Tasks (Supabase). In DEMO the browser keeps them in localStorage. */
+/** Tasks (Supabase). Without Supabase the browser keeps them in localStorage. */
 const Title = z.string().trim().min(1).max(200);
 const Due = z.iso.datetime({ offset: true }).nullable();
 

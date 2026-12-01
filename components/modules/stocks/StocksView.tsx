@@ -14,9 +14,9 @@ import {
   YAxis,
 } from "recharts";
 import { FileSearch, Loader2, Newspaper, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
-import { DemoBadge, GlassPanel, LiveBadge } from "@/components/voxlume";
+import { DemoBadge, GlassPanel, LiveBadge, SetupCard } from "@/components/voxlume";
 import { useMounted } from "@/lib/hooks";
-import { currencyFor } from "@/lib/integrations/mocks/market";
+import { currencyFor } from "@/lib/market/currency";
 import { apiPost, ApiError } from "@/lib/api-client";
 import { invalidateApi, useApi } from "@/lib/use-api";
 import { rsi, sma, type IndicatorSnapshot } from "@/lib/market/indicators";
@@ -96,7 +96,7 @@ interface NoteResp {
 export function StocksView() {
   const mounted = useMounted();
   const { toast, reportError } = useVoxlume();
-  const wl = useApi<{ demo: boolean; tickers: WatchItem[] }>("/api/watchlist");
+  const wl = useApi<{ connected: boolean; tickers: WatchItem[] }>("/api/watchlist");
   const [edits, setEdits] = useState<WatchItem[] | null>(null);
   const list = edits ?? wl.data?.tickers ?? [];
   const [sel, setSel] = useState<string | null>(null);
@@ -179,7 +179,7 @@ export function StocksView() {
     <div className="pb-10">
       <div className="grid gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
         {/* watchlist */}
-        <GlassPanel title="Watchlist" action={wl.data && !wl.data.demo ? <LiveBadge /> : <DemoBadge />} className="self-start">
+        <GlassPanel title="Watchlist" action={wl.data?.connected ? <LiveBadge /> : <DemoBadge />} className="self-start">
           <ul className="space-y-1">
             {wl.loading && !list.length && <li className="h-40 animate-pulse rounded-xl bg-white/5" />}
             {list.map((w) => {
@@ -253,9 +253,20 @@ export function StocksView() {
           </form>
         </GlassPanel>
 
+        {!item && !wl.loading && (
+          <GlassPanel index={1} className="grid min-h-80 place-items-center">
+            {wl.data && !wl.data.connected ? (
+              <SetupCard service="Market data" className="w-full max-w-md" />
+            ) : (
+              <p className="max-w-sm text-center text-sm text-u-muted">Your watchlist is empty — add a symbol on the left (e.g. RELIANCE · NSE or AAPL · US). Research only.</p>
+            )}
+          </GlassPanel>
+        )}
         {item && !s && (
           <GlassPanel index={1} className="grid min-h-80 place-items-center">
-            {data.error ? (
+            {data.error?.code === "not_connected" ? (
+              <SetupCard service="Market data" message={data.error.message} className="w-full max-w-md" />
+            ) : data.error ? (
               <div className="max-w-md text-center">
                 <p className="font-grotesk text-base font-bold text-white">
                   {item.ticker} · {item.exchange}
@@ -304,7 +315,7 @@ export function StocksView() {
                 <span className="flex items-center gap-1.5">
                   <span className="h-0.5 w-4 bg-u-cyan" /> SMA 200
                 </span>
-                <span className="ml-auto">{d?.demo ? "Synthetic demo prices" : `${d?.provider} · daily · as of ${d?.asOf}`}</span>
+                <span className="ml-auto">{`${d?.provider} · daily · as of ${d?.asOf}`}</span>
               </div>
               {!!d?.warnings.filter((w) => !/^Synthetic/.test(w)).length && (
                 <ul className="mt-2 space-y-0.5">

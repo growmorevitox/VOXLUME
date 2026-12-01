@@ -8,3 +8,4 @@ export * from "./ApprovalCard";
 export * from "./StepChip";
 export * from "./DemoBadge";
 export * from "./Wordmark";
+export * from "./SetupCard";

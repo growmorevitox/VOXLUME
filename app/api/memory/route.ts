@@ -3,7 +3,7 @@ import { body, guard, idParam, localMode, run } from "@/lib/server/crud";
 import { jsonError } from "@/lib/server/http";
 import { repo } from "@/lib/server/repo";
 
-/** Long-term memories (Supabase). In DEMO the browser keeps them in localStorage. */
+/** Long-term memories (Supabase). Without Supabase the browser keeps them in localStorage. */
 const Key = z.string().trim().min(1).max(60);
 const Value = z.string().trim().min(1).max(600);
 

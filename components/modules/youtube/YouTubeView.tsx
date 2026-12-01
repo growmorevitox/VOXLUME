@@ -3,13 +3,11 @@
 import { useMemo, useState } from "react";
 import { Area, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BadgeCheck, Clock, Eye, Timer, Users } from "lucide-react";
-import { ScreenCard } from "@/components/voxlume";
+import { ScreenCard, SetupCard } from "@/components/voxlume";
 import { useMounted } from "@/lib/hooks";
-import { demoChannel } from "@/lib/integrations/mocks/youtube";
 import { useApi } from "@/lib/use-api";
 import type { ChannelInfo, DailyStat } from "@/lib/types";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { useModes } from "@/lib/store/voxlume-store";
 import { compact, formatDuration, istDate, num } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { AnimatedNumber, GradientBar, SegTabs } from "../shared";
@@ -57,13 +55,11 @@ function Kpi({
 
 export function YouTubeView() {
   const mounted = useMounted();
-  const modes = useModes();
   const [range, setRange] = useState<Range>("28");
   const [tab, setTab] = useState<Tab>("videos");
   const ov = useApi<{ demo: boolean; channel: ChannelInfo; daily: DailyStat[]; yearWatchHours: number }>("/api/youtube/overview?days=180");
-  const demo = ov.data?.demo ?? modes.google === "demo";
   const all = useMemo(() => ov.data?.daily ?? [], [ov.data]);
-  const ch = ov.data?.channel ?? { ...demoChannel, title: "…", handle: "", subscribers: 0, videoCount: 0, totalViews: 0 };
+  const ch: ChannelInfo = ov.data?.channel ?? { id: "", title: "…", handle: "", description: "", subscribers: 0, videoCount: 0, totalViews: 0 };
 
   const { cur, kpis, yearHours } = useMemo(() => {
     const n = Number(range);
@@ -73,7 +69,7 @@ export function YouTubeView() {
     const net = (a: typeof all) => a.reduce((s, d) => s + d.subscribersGained - d.subscribersLost, 0);
     const avd = (a: typeof all) => a.reduce((s, d) => s + d.avgViewDurationSec, 0) / Math.max(1, a.length);
     const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : 0);
-    const prevScale = prev.length ? n / prev.length : 1; // 90d has only 30 prev days in demo set
+    const prevScale = prev.length ? n / prev.length : 1; // short history → scale the previous period
     const yearHours = ov.data?.yearWatchHours ?? 0;
     return {
       cur,
@@ -93,10 +89,20 @@ export function YouTubeView() {
     subs: d.subscribersGained - d.subscribersLost,
   }));
 
+  if (ov.error?.code === "not_connected")
+    return (
+      <ScreenCard url="youtube.com">
+        <SetupCard
+          light
+          service="YouTube"
+          message="Sign in with the Google account that owns your channel: Settings → Google → Connect Google. (Add your Google OAuth client ID/secret in Settings → API keys first.)"
+        />
+      </ScreenCard>
+    );
+
   return (
     <ScreenCard
       url={`youtube.com/${ch.handle}`}
-      demo={demo}
       bodyClassName="p-0 sm:p-0"
       toolbar={
         <button onClick={ov.reload} className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-ink" aria-label="Refresh analytics">

@@ -12,7 +12,7 @@ const Body = z.object({
 
 /**
  * POST { text, speed } → streamed audio/mpeg from ElevenLabs.
- * DEMO (no key): 200 JSON { demo: true } → the browser uses its built-in voice.
+ * No ElevenLabs key: 200 JSON { demo: true } → the browser uses its built-in voice.
  */
 export async function POST(req: Request) {
   const denied = (await requireOwner(req)) ?? limit(req, "tts", 30);

@@ -26,7 +26,7 @@ function IstClock() {
   );
 }
 
-/** Top status bar: wordmark, ONLINE/DEMO status, IST clock, approval bell. */
+/** Top status bar: wordmark, connection status, IST clock, approval bell, account menu. */
 export function HudBar() {
   const modes = useModes();
   const { approvals, settings } = useVoxlume();
@@ -36,7 +36,7 @@ export function HudBar() {
   const [open, setOpen] = useState(false);
   const pending = approvals.filter((a) => a.status === "pending");
   const liveCount = Object.values(modes).filter((m) => m === "live").length;
-  const demo = liveCount === 0;
+  const demo = liveCount === 0; // nothing connected yet
 
   return (
     <header className="sticky top-0 z-30 border-b border-hud-line bg-[#060912]/60 backdrop-blur-xl">
@@ -53,7 +53,7 @@ export function HudBar() {
           )}
         >
           {settings.paused ? <PauseCircle className="size-3" /> : <span className="size-1.5 animate-pulse rounded-full bg-current" />}
-          {settings.paused ? "PAUSED" : demo ? "DEMO MODE" : `ONLINE · ${liveCount}/7 LIVE`}
+          {settings.paused ? "PAUSED" : demo ? "SETUP NEEDED" : `ONLINE · ${liveCount}/7 CONNECTED`}
         </span>
         {/* compact status dot on phones */}
         <span
@@ -61,7 +61,7 @@ export function HudBar() {
             "size-2 rounded-full sm:hidden",
             settings.paused ? "bg-u-danger" : demo ? "bg-u-orange" : "bg-u-success",
           )}
-          aria-label={settings.paused ? "Paused" : demo ? "Demo mode" : "Online"}
+          aria-label={settings.paused ? "Paused" : demo ? "Setup needed" : "Online"}
         />
         <div className="ml-auto flex items-center gap-3">
           {(voice.wakeActive || voice.listening) && (
@@ -93,7 +93,7 @@ export function HudBar() {
               <button
                 onClick={() => setMenu((v) => !v)}
                 className="grid size-8 place-items-center overflow-hidden rounded-full border border-hud-line bg-white/5 font-grotesk text-xs font-bold text-white"
-                aria-label={`Account: ${owner.email}`}
+                aria-label={`Account: ${owner.email ?? owner.name}`}
                 aria-expanded={menu}
               >
                 {owner.image ? (
@@ -106,7 +106,7 @@ export function HudBar() {
               {menu && (
                 <div className="absolute top-10 right-0 z-50 w-60 rounded-2xl border-[1.5px] border-hud-line bg-[#0b1120] p-3 shadow-2xl">
                   <p className="truncate font-grotesk text-sm font-bold text-white">{owner.name}</p>
-                  <p className="truncate font-mono text-[11px] text-u-muted">{owner.email}</p>
+                  <p className="truncate font-mono text-[11px] text-u-muted">{owner.email ?? (owner.admin ? "Admin login" : "")}</p>
                   <form action={signOutAction} className="mt-3">
                     <button className="flex w-full items-center justify-center gap-1.5 rounded-full border border-hud-line py-1.5 font-grotesk text-xs text-white hover:bg-white/5">
                       <LogOut className="size-3.5" /> Sign out

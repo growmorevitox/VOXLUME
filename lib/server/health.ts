@@ -110,7 +110,7 @@ export async function checkHealth(service: IntegrationId): Promise<HealthResult>
     const r = await CHECKS[service]();
     return {
       service,
-      status: r.configured ? "live" : "demo",
+      status: r.configured ? "live" : "off",
       latencyMs: Math.round(performance.now() - t0),
       message: r.message,
       warnings: r.warnings ?? [],

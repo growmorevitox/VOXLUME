@@ -2,7 +2,7 @@ import "server-only";
 import { analyzeTranscript } from "@/lib/ai/meeting-notes";
 import { repo } from "@/lib/server/repo";
 import type { MeetingRecord } from "@/lib/types";
-import { IntegrationError } from "./errors";
+import { IntegrationError, notConnected } from "./errors";
 
 /** The bot must always identify itself as an AI note-taker. */
 export const BOT_NAME = "VOXLUME (AI Note-taker)";
@@ -64,7 +64,7 @@ const processing = new Set<string>();
 export const recall = {
   /** Send the AI note-taker to a Google Meet (called only after owner approval). */
   async sendBot(meetUrl: string, eventId?: string) {
-    if (!recallConfigured()) return { demo: true, botId: `demo-bot-${Date.now()}`, botName: BOT_NAME, meetUrl, status: "joining" as const };
+    if (!recallConfigured()) throw notConnected("Recall.ai", "The meeting note-taker isn't connected — add your Recall.ai API key in Settings → Meetings.");
     const bot = await call<RecallBot>("/bot/", {
       method: "POST",
       body: JSON.stringify({
@@ -146,7 +146,7 @@ export const recall = {
 
   /** Polling fallback when webhooks aren't set up (or were missed). */
   async refresh(m: MeetingRecord) {
-    if (!recallConfigured() || m.botId.startsWith("demo-")) return m;
+    if (!recallConfigured()) return m;
     if (m.status === "done" && m.summary) return m;
     const stale = Date.now() - new Date(m.updatedAt).getTime() > 15_000;
     if (!stale && m.status !== "done") return m;

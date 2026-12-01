@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bot,
@@ -11,13 +11,12 @@ import {
   PhoneForwarded,
   PhoneIncoming,
   PhoneMissed,
-  PhoneOff,
   Loader2,
   Save,
   ShieldAlert,
   ShieldBan,
 } from "lucide-react";
-import { DemoBadge, GlassPanel, LiveBadge } from "@/components/voxlume";
+import { DemoBadge, GlassPanel, LiveBadge, SetupCard } from "@/components/voxlume";
 import { Switch } from "@/components/ui/switch";
 import { relTime, useNow } from "@/lib/hooks";
 import { apiPut } from "@/lib/api-client";
@@ -62,15 +61,6 @@ export function Waveform({ active, bars = 40 }: { active: boolean; bars?: number
     </div>
   );
 }
-
-type LiveStage = "idle" | "ringing" | "ai" | "collecting" | "ended";
-const STAGES: Record<LiveStage, string> = {
-  idle: "No active call",
-  ringing: "Incoming call…",
-  ai: "AI receptionist answered",
-  collecting: "Collecting details",
-  ended: "Call ended · summary saved",
-};
 
 interface LiveCallData {
   callId: string;
@@ -132,73 +122,16 @@ function LiveCallLive() {
 }
 
 function LiveCall() {
-  return useModes().calls === "live" ? <LiveCallLive /> : <LiveCallDemo />;
+  return useModes().calls === "live" ? <LiveCallLive /> : <LiveCallSetup />;
 }
 
-function LiveCallDemo() {
-  const [stage, setStage] = useState<LiveStage>("idle");
-  const [secs, setSecs] = useState(0);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const active = stage === "ai" || stage === "collecting";
-  useEffect(() => {
-    if (!active) return;
-    const t = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [active]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const simulate = () => {
-    timers.current.forEach(clearTimeout);
-    setSecs(0);
-    setStage("ringing");
-    timers.current = [
-      setTimeout(() => setStage("ai"), 1800),
-      setTimeout(() => setStage("collecting"), 5000),
-      setTimeout(() => setStage("ended"), 11000),
-    ];
-  };
+function LiveCallSetup() {
   return (
     <GlassPanel title="Live call" icon={<PhoneIncoming />} index={1} action={<DemoBadge />}>
-      <div className="rounded-2xl border border-hud-line bg-black/20 p-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-grotesk text-sm font-bold text-white">{stage === "idle" ? "Standing by" : "+91 98XXX 41220"}</p>
-            <p className={cn("font-mono text-[11px]", active ? "text-u-cyan" : "text-u-muted")}>{STAGES[stage]}</p>
-          </div>
-          <span className="font-mono text-lg text-white tabular-nums">{formatDuration(secs)}</span>
-        </div>
-        <Waveform active={active || stage === "ringing"} />
-        <AnimatePresence>
-          {(stage === "ai" || stage === "collecting" || stage === "ended") && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="space-y-1.5 text-xs">
-              <p className="text-white/80">
-                <span className="font-mono text-u-orange">AI:</span> “Hi! You&apos;ve reached VOXLUME, an AI assistant for Beyond The
-                Unknown. How can I help?”
-              </p>
-              {stage !== "ai" && (
-                <p className="text-white/80">
-                  <span className="font-mono text-u-cyan">Caller:</span> “Hi, calling from NovaGear about a sponsorship…”
-                </p>
-              )}
-              {stage === "ended" && (
-                <p className="mt-2 rounded-lg border border-u-success/30 bg-u-success/10 p-2 text-u-success">
-                  Intent: Brand Deal · Name, company, budget and callback number collected.
-                </p>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-      <div className="mt-3 flex gap-2">
-        <HudButton variant="gradient" onClick={simulate} disabled={stage !== "idle" && stage !== "ended"}>
-          <PhoneIncoming /> Simulate incoming call
-        </HudButton>
-        {stage !== "idle" && stage !== "ended" && (
-          <HudButton variant="danger" onClick={() => setStage("ended")}>
-            <PhoneOff /> End
-          </HudButton>
-        )}
-      </div>
-      <p className="mt-2 font-mono text-[10px] text-u-muted">DEMO simulation — connect Vapi or ElevenLabs Agents for real calls.</p>
+      <SetupCard
+        service="AI receptionist"
+        message="Connect Vapi (or ElevenLabs Agents) with a Twilio phone number in Settings → API keys → Calls. Then forward your phone to that number and VOXLUME answers when you can't."
+      />
     </GlassPanel>
   );
 }
@@ -335,9 +268,13 @@ export function CallsView() {
       <GlassPanel
         title="Call log"
         icon={<PhoneCall />}
-        action={log.data && !log.data.demo ? <LiveBadge /> : <DemoBadge />}
+        action={log.data ? <LiveBadge /> : <DemoBadge />}
       >
-        {log.error && <p role="alert" className="mb-3 rounded-xl border border-u-danger/40 bg-u-danger/10 p-3 text-sm text-red-200">{log.error.message}</p>}
+        {log.error?.code === "not_connected" ? (
+          <SetupCard service="Calls" message={log.error.message} className="mb-3" />
+        ) : (
+          log.error && <p role="alert" className="mb-3 rounded-xl border border-u-danger/40 bg-u-danger/10 p-3 text-sm text-red-200">{log.error.message}</p>
+        )}
         {!log.loading && !log.error && calls.length === 0 && <p className="mb-3 text-sm text-u-muted">No calls yet — they appear here after your receptionist answers one.</p>}
         <SegTabs
           id="call-filter"

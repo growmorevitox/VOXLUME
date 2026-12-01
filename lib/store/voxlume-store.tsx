@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { apiGet, apiPost, ApiError, describeError } from "@/lib/api-client";
 import { getFile, uploadToSession } from "@/lib/upload-client";
 import { invalidateApi } from "@/lib/use-api";
-import { demoApprovals, demoMemories, demoTasks } from "@/lib/integrations/mocks/personal";
 import type { ClientEffect } from "@/lib/tools/types";
 import type { ActionLogEntry, Approval, Memory, OrbState, Task } from "@/lib/types";
 
@@ -78,19 +77,16 @@ interface Store extends Persisted {
   removeMemory: (id: string) => void;
 }
 
-const KEY = "voxlume:v1";
+const KEY = "voxlume:v2"; // v2: no demo seed data
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 const defaults = (): Persisted => ({
   settings: { paused: false, autoSpeak: true, wakeWord: false, allowUploads: false, longTermMemory: true, speechRate: 1, voiceLang: "en-IN" },
-  approvals: demoApprovals(),
-  tasks: demoTasks(),
-  memories: demoMemories(),
+  approvals: [],
+  tasks: [],
+  memories: [],
   actionLog: [],
-  suggestions: [
-    { id: "s1", key: "Collabs", value: "Open to brand deals in audio, edtech and travel — not crypto or betting" },
-    { id: "s2", key: "Upload days", value: "Shorts go out every Sunday at 11 AM IST" },
-  ],
+  suggestions: [],
 });
 
 const mergeById = <T extends { id: string }>(local: T[], incoming: T[]) => {
@@ -207,7 +203,7 @@ export function VoxlumeProvider({ children }: { children: React.ReactNode }) {
       .then(([m, t]) => setState((s) => ({ ...s, memories: m.items, tasks: t.items })))
       .catch(() => {});
   }, [dbLive]);
-  /** Optimistic local change + server write (DB mode); local-only in DEMO. */
+  /** Optimistic local change + server write (DB mode); local-only without Supabase. */
   const remote = useCallback(
     (fn: () => Promise<unknown>) => {
       if (!dbLive) return;
@@ -398,7 +394,7 @@ export function useVoxlume() {
 }
 
 /** Integration modes resolved on the server, passed down to the client. */
-export type Modes = Record<"gemini" | "elevenlabs" | "google" | "supabase" | "recall" | "calls" | "market", "live" | "demo">;
+export type Modes = Record<"gemini" | "elevenlabs" | "google" | "supabase" | "recall" | "calls" | "market", "live" | "off">;
 export function ModesProvider({ modes, children }: { modes: Modes; children: React.ReactNode }) {
   return <ModesCtx.Provider value={modes}>{children}</ModesCtx.Provider>;
 }
@@ -414,6 +410,10 @@ export interface OwnerInfo {
   email?: string | null;
   image?: string | null;
   scopes: string[];
+  /** Signed in with the admin username/password. */
+  admin: boolean;
+  /** Google account connected (YouTube / Calendar). */
+  google: boolean;
 }
 const OwnerCtx = createContext<OwnerInfo | null>(null);
 export function OwnerProvider({ owner, children }: { owner: OwnerInfo | null; children: React.ReactNode }) {

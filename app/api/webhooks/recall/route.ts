@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { recall } from "@/lib/integrations/recall";
 import { jsonError, limit } from "@/lib/server/http";
+import { loadRuntimeConfig } from "@/lib/server/runtime-config";
 import { serverState } from "@/lib/server/state";
 import { verifyStandardWebhook } from "@/lib/server/webhook-verify";
 
@@ -17,6 +18,7 @@ interface RecallEvent {
 export async function POST(req: Request) {
   const limited = limit(req, "webhook-recall", 300);
   if (limited) return limited;
+  await loadRuntimeConfig(); // webhook secrets may be saved from Settings
   const raw = await req.text();
   if (!process.env.RECALL_WEBHOOK_SECRET?.trim()) return jsonError("forbidden", "Webhook secret not configured", 503);
   if (!verifyStandardWebhook(req.headers, raw, process.env.RECALL_WEBHOOK_SECRET.trim()))

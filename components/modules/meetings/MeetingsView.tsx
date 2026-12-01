@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bot,
@@ -14,9 +14,8 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { ScreenCard } from "@/components/voxlume";
+import { ScreenCard, SetupCard } from "@/components/voxlume";
 import { relTime, useNow } from "@/lib/hooks";
-import { demoMeetingNotes } from "@/lib/integrations/mocks/calendar";
 import { invalidateApi, useApi } from "@/lib/use-api";
 import { useModes, useVoxlume } from "@/lib/store/voxlume-store";
 import { isSameIstDay, istDay, istTime12 } from "@/lib/time";
@@ -55,37 +54,19 @@ export function MeetingsView() {
   const { approvals, requestAction, addTask, toast, settings } = useVoxlume();
   const cal = useApi<{ demo: boolean; events: CalendarEvent[] }>("/api/calendar?range=week");
   const events = cal.data?.events ?? [];
-  const isDemo = cal.data?.demo ?? modes.google === "demo";
+  const calOff = cal.error?.code === "not_connected";
   const [pickedId, setSelectedId] = useState<string | null>(null);
   const defaultId = (events.find((e) => e.meetUrl && now && new Date(e.end) > now) ?? events[0])?.id ?? null;
   const selectedId = pickedId ?? defaultId;
-  const [bots, setBots] = useState<Record<string, BotStatus>>({ [demoMeetingNotes.eventId]: "done" });
-  const [notes, setNotes] = useState<Record<string, MeetingNotes>>({ [demoMeetingNotes.eventId]: demoMeetingNotes });
+  const [bots, setBots] = useState<Record<string, BotStatus>>({});
+  const [notes, setNotes] = useState<Record<string, MeetingNotes>>({});
   const [added, setAdded] = useState<Record<string, boolean>>({});
-  const started = useRef(new Set<string>());
 
   const selected = events.find((e) => e.id === selectedId);
   const today = events.filter((e) => isSameIstDay(e.start, new Date()));
   const upcoming = events.filter((e) => !isSameIstDay(e.start, new Date()));
 
   const recallLive = modes.recall === "live";
-
-  // DEMO: when a send_notetaker approval is approved → simulate the bot lifecycle.
-  useEffect(() => {
-    if (recallLive) return;
-    for (const a of approvals) {
-      const evId = a.payload.eventId as string | undefined;
-      if (a.tool !== "send_notetaker" || a.status !== "approved" || !evId || started.current.has(a.id)) continue;
-      started.current.add(a.id);
-      setBots((b) => ({ ...b, [evId]: "joining" }));
-      setTimeout(() => setBots((b) => ({ ...b, [evId]: "in_call" })), 2500);
-      setTimeout(() => {
-        setBots((b) => ({ ...b, [evId]: "done" }));
-        setNotes((n) => ({ ...n, [evId]: { ...demoMeetingNotes, eventId: evId } }));
-        toast({ tone: "success", title: "Meeting notes ready", body: "Summary, decisions and action items extracted." });
-      }, 7000);
-    }
-  }, [approvals, toast, recallLive]);
 
   // LIVE (Recall.ai): status + notes come from the server (webhooks, polling fallback).
   const approvedFor = approvals.filter((a) => a.tool === "send_notetaker" && a.status === "approved").map((a) => String(a.payload.eventId ?? ""));
@@ -123,7 +104,7 @@ export function MeetingsView() {
   }, [watchKey, toast]);
 
   const pendingBot = Boolean(selected) && approvals.some((a) => a.tool === "send_notetaker" && a.status === "pending" && a.payload.eventId === selected?.id);
-  const status: BotStatus = (selected && (isDemo || selected.id !== demoMeetingNotes.eventId) && bots[selected.id]) || "idle";
+  const status: BotStatus = (selected && bots[selected.id]) || "idle";
   const note = selected ? notes[selected.id] : undefined;
 
   const sendBot = async () => {
@@ -175,8 +156,9 @@ export function MeetingsView() {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <ScreenCard url="calendar.google.com/calendar/u/0/r/day" demo={isDemo}>
-        {cal.error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{cal.error.message}</p>}
+      <ScreenCard url="calendar.google.com/calendar/u/0/r/day">
+        {calOff && <SetupCard service="Google Calendar" light message={cal.error?.message} className="mb-4" />}
+        {cal.error && !calOff && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{cal.error.message}</p>}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           {/* agenda */}
           <div>
@@ -239,11 +221,7 @@ export function MeetingsView() {
                 {selected.meetUrl && (
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <PaperButton
-                      onClick={() =>
-                        isDemo
-                          ? toast({ title: "Demo meeting link", body: selected.meetUrl })
-                          : window.open(selected.meetUrl, "_blank", "noopener")
-                      }
+                      onClick={() => window.open(selected.meetUrl, "_blank", "noopener")}
                     >
                       <Video /> Join Google Meet
                     </PaperButton>
@@ -365,7 +343,7 @@ function CreateMeeting() {
     if (o.status === "pending_approval") toast({ title: "Guests will be invited", body: "Approve from the bell before invites go out." });
     else if (o.status === "ok") {
       invalidateApi("/api/calendar");
-      toast({ tone: "success", title: (o.result as { demo?: boolean }).demo ? "Event created (demo)" : "Event created", body: `${f.title} · ${f.date} ${f.time}` });
+      toast({ tone: "success", title: "Event created", body: `${f.title} · ${f.date} ${f.time}` });
     }
     setF((s) => ({ ...s, title: "", guests: "" }));
   };

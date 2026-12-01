@@ -3,10 +3,10 @@ import { z } from "zod";
 import { generateJSON, geminiConfigured } from "@/lib/integrations/gemini";
 
 export interface BriefingData {
-  demo?: boolean;
+  notConnected?: string[];
   nowIST: string;
   events: { title: string; start: string; meet: boolean }[];
-  youtube7d: { views: number; watchHours: number; netSubscribers: number };
+  youtube7d: { views: number; watchHours: number; netSubscribers: number } | null;
   calls24h: { caller: string; intent: string; missed: boolean }[];
   topMovers: { ticker: string; changePct: number | null }[];
   openTasks: { title: string; dueAt?: string }[];
@@ -30,7 +30,9 @@ export function sections(d: BriefingData): BriefingSection[] {
     {
       id: "youtube",
       title: "YouTube · last 7 days",
-      lines: [`${n(d.youtube7d.views)} views · ${n(d.youtube7d.watchHours)} watch hours`, `Net subscribers: ${d.youtube7d.netSubscribers >= 0 ? "+" : ""}${n(d.youtube7d.netSubscribers)}`],
+      lines: d.youtube7d
+        ? [`${n(d.youtube7d.views)} views · ${n(d.youtube7d.watchHours)} watch hours`, `Net subscribers: ${d.youtube7d.netSubscribers >= 0 ? "+" : ""}${n(d.youtube7d.netSubscribers)}`]
+        : ["Not connected — Settings → Google"],
     },
     { id: "calls", title: "Calls · 24h", lines: d.calls24h.map((c) => `${c.missed ? "Missed" : c.intent}: ${c.caller}`) },
     { id: "stocks", title: "Watchlist (research only)", lines: d.topMovers.map((m) => `${m.ticker} ${pct(m.changePct)}`) },
@@ -44,12 +46,15 @@ function template(d: BriefingData) {
   const missed = d.calls24h.filter((c) => c.missed).length;
   const brand = d.calls24h.filter((c) => c.intent === "Brand Deal").length;
   return [
-    `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"} Boss.`,
+    `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}.`,
     next ? `Aaj ${pl(d.events.length, "event")} hain — agla ${t12(next.start)} pe, ${next.title}.` : `Aaj ke meetings ho gaye.`,
-    `Channel ne pichle hafte ${n(d.youtube7d.views)} views kiye, net ${d.youtube7d.netSubscribers >= 0 ? "plus" : "minus"} ${n(Math.abs(d.youtube7d.netSubscribers))} subscribers.`,
+    d.youtube7d
+      ? `Channel ne pichle hafte ${n(d.youtube7d.views)} views kiye, net ${d.youtube7d.netSubscribers >= 0 ? "plus" : "minus"} ${n(Math.abs(d.youtube7d.netSubscribers))} subscribers.`
+      : "",
     `${pl(missed, "missed call")} aur ${pl(brand, "brand enquiry", "brand enquiries")}.`,
     d.topMovers[0] ? `Watchlist mein ${d.topMovers[0].ticker} sabse zyada move hua — sirf research ke liye.` : "",
     d.openTasks.length ? `${pl(d.openTasks.length, "open task")}, pehla: ${d.openTasks[0].title}.` : "Koi open task nahi.",
+    d.notConnected?.length ? `Abhi connected nahi: ${d.notConnected.join(", ")} — Settings mein keys daal do.` : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -64,7 +69,7 @@ export async function writeBriefing(d: BriefingData): Promise<{ spoken: string; 
     system:
       "You are VOXLUME, a creator's voice assistant. Write a spoken daily briefing: 70-120 words, warm, confident, Hinglish-friendly (Roman script), " +
       "no lists, no markdown, times in IST. Cover what matters first: next meeting, channel momentum, missed/brand calls, the top watchlist mover " +
-      "(research only — never advice), and the first open task. Use only the facts given. If data is marked demo, say once that it's demo data.",
+      "(research only — never advice), and the first open task. Use only the facts given. If notConnected lists services, mention once that they need connecting in Settings.",
     prompt: JSON.stringify(d),
     jsonSchema: { type: "object", properties: { spoken: { type: "string" } }, required: ["spoken"] },
     parse: (v) => Out.parse(v),

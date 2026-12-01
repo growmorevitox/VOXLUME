@@ -1,11 +1,11 @@
 import type { IndicatorSnapshot } from "./indicators";
 
 /**
- * DEMO research note built from computed indicators (no LLM). Phase 7 hands
+ * Template research note built from computed indicators (no LLM). Phase 7 hands
  * the same snapshot to Gemini with strict research-only instructions.
  * Language is deliberately neutral: no buy/sell calls, no return promises.
  */
-export function demoResearchNote(ticker: string, s: IndicatorSnapshot, cur: string) {
+export function templateResearchNote(ticker: string, s: IndicatorSnapshot, cur: string) {
   const f = (n: number | null) => (n == null ? "n/a" : `${cur}${n.toFixed(2)}`);
   const rsiTxt =
     s.rsi14 == null

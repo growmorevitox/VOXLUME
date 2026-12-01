@@ -1,7 +1,7 @@
 import "server-only";
 import type { MemoryLike } from "@/lib/memory/retrieve";
 
-export function buildSystemPrompt(opts: { now: Date; memories: MemoryLike[]; demoData: boolean }) {
+export function buildSystemPrompt(opts: { now: Date; memories: MemoryLike[] }) {
   const nowIST = opts.now.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     weekday: "long",
@@ -25,7 +25,7 @@ PERSONA
 
 HONESTY
 - Use tools for real data; never invent numbers, events, calls or prices.
-- If a tool result has "demo": true, say briefly that it's sample/demo data.
+- If a tool returns an error with code "not_connected"/"setup", tell the owner which integration to connect in Settings → API keys.
 - If you can't do something, say so plainly and suggest what would enable it.
 
 ACTIONS & APPROVALS
@@ -40,6 +40,5 @@ SAFETY RULES
 MEMORY
 - Relevant long-term memories about the owner:
 ${mem}
-- When the owner shares a durable personal fact or preference, call "remember" (they confirm via "Save this?"). To delete one, call "forget" with its id.
-${opts.demoData ? "\nNOTE: Integrations are in DEMO mode; tool data is sample data for a demo channel called 'Beyond The Unknown'." : ""}`;
+- When the owner shares a durable personal fact or preference, call "remember" (they confirm via "Save this?"). To delete one, call "forget" with its id.`;
 }

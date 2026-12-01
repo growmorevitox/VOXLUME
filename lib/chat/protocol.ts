@@ -28,7 +28,7 @@ export type ChatRequest = z.infer<typeof ChatRequest>;
 
 /** NDJSON events streamed back from /api/chat. */
 export type ChatEvent =
-  | { type: "meta"; brain: "gemini" | "demo"; model?: string }
+  | { type: "meta"; brain: "gemini" | "offline"; model?: string }
   | { type: "step"; id: string; name: string; status: "running" | "done" | "error" | "approval" | "blocked" }
   | { type: "text"; delta: string }
   | { type: "approval"; approval: Approval }

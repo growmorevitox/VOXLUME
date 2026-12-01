@@ -1,11 +1,9 @@
 import type { Content, Part } from "@google/genai";
 import { buildSystemPrompt } from "@/lib/ai/system-prompt";
-import { fillArgs, phraseDemo, planDemo } from "@/lib/ai/demo-brain";
 import { ChatRequest, type ChatEvent } from "@/lib/chat/protocol";
 import { toIntegrationError } from "@/lib/integrations/errors";
 import { gemini, geminiConfigured, geminiModel } from "@/lib/integrations/gemini";
 import { memory } from "@/lib/integrations/memory";
-import { integrationModes } from "@/lib/integrations/status";
 import { jsonError, limit, requireOwner } from "@/lib/server/http";
 import { serverState } from "@/lib/server/state";
 import { integrationErrorResponse } from "@/lib/server/integration-response";
@@ -94,12 +92,12 @@ export async function POST(req: Request) {
 
       try {
         if (paused && !body.event) {
-          send({ type: "meta", brain: geminiConfigured() ? "gemini" : "demo" });
+          send({ type: "meta", brain: geminiConfigured() ? "gemini" : "offline" });
           send({ type: "text", delta: "VOXLUME is paused — I won't run any tools or actions until you resume me in Settings." });
           return;
         }
         if (geminiConfigured()) await runGemini();
-        else await runDemo();
+        else await runOffline();
       } catch (e) {
         const err = toIntegrationError("Gemini", e);
         send({ type: "error", code: err.code, message: err.message });
@@ -112,12 +110,7 @@ export async function POST(req: Request) {
       async function runGemini() {
         const model = geminiModel();
         send({ type: "meta", brain: "gemini", model });
-        const modes = integrationModes();
-        const systemInstruction = buildSystemPrompt({
-          now,
-          memories,
-          demoData: [modes.google, modes.calls, modes.market].includes("demo"),
-        });
+        const systemInstruction = buildSystemPrompt({ now, memories });
         const contents: Content[] = body.messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
         if (body.event) {
           contents.push({
@@ -168,31 +161,15 @@ export async function POST(req: Request) {
         }
       }
 
-      /* ── DEMO brain: same registry + executor, templated phrasing ── */
-      async function runDemo() {
-        send({ type: "meta", brain: "demo" });
-        let text: string;
-        if (body.event) {
-          text =
-            body.event.status === "approved"
-              ? `Done — “${body.event.tool}” approve ho gaya. DEMO mode hai, isliye koi real external action nahi hua.`
-              : `Theek hai, “${body.event.tool}” cancel kar diya. Kuch nahi bheja gaya.`;
-        } else {
-          const plan = planDemo(lastUser);
-          const results: { name: string; outcome: ToolOutcome }[] = [];
-          for (const [i, p] of plan.entries()) {
-            const filled = fillArgs(p, results);
-            await new Promise((r) => setTimeout(r, 250)); // let the step chips breathe
-            results.push({ name: filled.name, outcome: await call(filled.name, filled.args, `demo-${i}`) });
-          }
-          text = phraseDemo(results);
-        }
-        // stream word-by-word so the UI types naturally
-        const words = text.split(/(\s+)/);
-        for (let i = 0; i < words.length; i += 4) {
-          send({ type: "text", delta: words.slice(i, i + 4).join("") });
-          await new Promise((r) => setTimeout(r, 35));
-        }
+      /* ── No Gemini key yet: approvals still resolve, everything else asks for the key ── */
+      async function runOffline() {
+        send({ type: "meta", brain: "offline" });
+        const text = body.event
+          ? body.event.status === "approved"
+            ? `Done — “${body.event.tool}” approved and executed.`
+            : `Okay, “${body.event.tool}” cancelled. Nothing was sent.`
+          : "My AI brain isn't connected yet. Open Settings → API keys → Gemini, paste your Gemini API key and press Save & test — then ask me again.";
+        send({ type: "text", delta: text });
       }
     },
   });

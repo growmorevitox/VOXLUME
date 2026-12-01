@@ -3,12 +3,15 @@ export class IntegrationError extends Error {
   constructor(
     public service: string,
     public status: number,
-    public code: "auth" | "scope" | "rate" | "network" | "upstream",
+    public code: "auth" | "scope" | "rate" | "network" | "upstream" | "setup",
     message: string,
   ) {
     super(message);
   }
 }
+
+/** The integration has no keys yet — the UI shows a "connect it in Settings" card. */
+export const notConnected = (service: string, message: string) => new IntegrationError(service, 409, "setup", message);
 
 export function toIntegrationError(service: string, err: unknown): IntegrationError {
   if (err instanceof IntegrationError) return err;
@@ -39,7 +42,7 @@ export function toIntegrationError(service: string, err: unknown): IntegrationEr
       "auth",
       /youtube|google|calendar/i.test(service)
         ? `${service}: Google rejected the session (expired or revoked access) — sign out and sign in again.`
-        : `${service}: invalid API credentials — check your key in .env.local.`,
+        : `${service}: invalid API credentials — check the key in Settings → API keys.`,
     );
   if (status === 403)
     return new IntegrationError(service, 403, "scope", `${service}: access denied — the API may be disabled or a permission/scope is missing.`);

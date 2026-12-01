@@ -7,24 +7,25 @@ import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:cr
  * (the owner simply signs in again).
  * Format: v1.<iv b64url>.<tag b64url>.<ciphertext b64url>
  */
-function key() {
+/** Purpose-bound keys: the same AUTH_SECRET never encrypts two kinds of data with one key. */
+function key(purpose = "google-refresh-token") {
   const secret = process.env.AUTH_SECRET?.trim();
   if (!secret || secret.length < 16) throw new Error("AUTH_SECRET must be set (32+ random chars) to encrypt tokens.");
-  return Buffer.from(hkdfSync("sha256", secret, "voxlume/v1", "google-refresh-token", 32));
+  return Buffer.from(hkdfSync("sha256", secret, "voxlume/v1", purpose, 32));
 }
 
-export function seal(plain: string): string {
+export function seal(plain: string, purpose?: string): string {
   const iv = randomBytes(12);
-  const c = createCipheriv("aes-256-gcm", key(), iv);
+  const c = createCipheriv("aes-256-gcm", key(purpose), iv);
   const ct = Buffer.concat([c.update(plain, "utf8"), c.final()]);
   return ["v1", iv.toString("base64url"), c.getAuthTag().toString("base64url"), ct.toString("base64url")].join(".");
 }
 
-export function open(sealed: string): string | null {
+export function open(sealed: string, purpose?: string): string | null {
   try {
     const [v, iv, tag, ct] = sealed.split(".");
     if (v !== "v1") return null;
-    const d = createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64url"));
+    const d = createDecipheriv("aes-256-gcm", key(purpose), Buffer.from(iv, "base64url"));
     d.setAuthTag(Buffer.from(tag, "base64url"));
     return Buffer.concat([d.update(Buffer.from(ct, "base64url")), d.final()]).toString("utf8");
   } catch {

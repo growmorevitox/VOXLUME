@@ -13,12 +13,12 @@ export type IntegrationId =
   | "calls"
   | "market";
 
-export type IntegrationMode = "live" | "demo";
+export type IntegrationMode = "live" | "off";
 
 const has = (...keys: string[]) => keys.every((k) => Boolean(process.env[k]?.trim()));
 
 export function integrationModes(): Record<IntegrationId, IntegrationMode> {
-  const m = (ok: boolean): IntegrationMode => (ok ? "live" : "demo");
+  const m = (ok: boolean): IntegrationMode => (ok ? "live" : "off");
   return {
     gemini: m(has("GEMINI_API_KEY")),
     elevenlabs: m(has("ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID")),
@@ -32,9 +32,9 @@ export function integrationModes(): Record<IntegrationId, IntegrationMode> {
   };
 }
 
-/** True when no integration at all is live — the whole app is in DEMO MODE. */
-export function isFullDemo(): boolean {
-  return Object.values(integrationModes()).every((v) => v === "demo");
+/** How many integrations are connected. */
+export function connectedCount(): number {
+  return Object.values(integrationModes()).filter((v) => v === "live").length;
 }
 
 /** Env var names per integration (for the Settings page). Values are never sent. */

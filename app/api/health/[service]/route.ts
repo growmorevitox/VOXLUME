@@ -6,7 +6,7 @@ import type { IntegrationId } from "@/lib/integrations/status";
 /**
  * GET /api/health/<service>  (gemini | elevenlabs | google | supabase | recall | calls | market | all)
  * Makes the cheapest real authenticated call to each integration.
- * Response: { status: "live" | "demo" | "error", latencyMs, message, warnings[] } — never secrets.
+ * Response: { status: "live" | "off" | "error", latencyMs, message, warnings[] } — never secrets.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ service: string }> }) {
   const denied = (await requireOwner(req)) ?? limit(req, "health", 30);

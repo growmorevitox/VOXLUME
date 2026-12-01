@@ -10,7 +10,7 @@ import { runTool } from "@/lib/tools/execute";
  * POST /api/briefing → { sections, spoken, brain, demo }
  * Combines calendar, YouTube, calls, watchlist and tasks (via the daily_briefing
  * tool, so it's logged and blocked while paused) and phrases it for speech.
- * Body (DEMO only): { openTasks } — with Supabase, tasks are read from the DB.
+ * Body (no Supabase only): { openTasks } — with Supabase, tasks are read from the DB.
  */
 const Body = z.object({
   openTasks: z.array(z.object({ title: z.string().max(200), dueAt: z.string().max(40).optional() })).max(50).default([]),
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     if (outcome.status !== "ok") return jsonError("upstream", outcome.status === "error" ? outcome.error : "Briefing failed", 502);
     const data = outcome.result as BriefingData;
     const { spoken, brain } = await writeBriefing(data);
-    return Response.json({ demo: Boolean(data.demo), brain, sections: sections(data), spoken });
+    return Response.json({ demo: false, notConnected: data.notConnected ?? [], brain, sections: sections(data), spoken });
   } catch (e) {
     return integrationErrorResponse("Briefing", e);
   }

@@ -2,8 +2,7 @@ import "server-only";
 import { classifyCall } from "@/lib/ai/call-intent";
 import { repo } from "@/lib/server/repo";
 import type { CallRecord } from "@/lib/types";
-import { IntegrationError } from "./errors";
-import { demoCalls } from "./mocks/calls";
+import { IntegrationError, notConnected } from "./errors";
 
 /**
  * Calls adapter: AI receptionist via Vapi (default) or ElevenLabs Agents,
@@ -49,7 +48,7 @@ export interface ReceptionistCfg {
   forwardRule: "brand" | "all" | "personal";
 }
 export const DEFAULT_RECEPTIONIST: ReceptionistCfg = {
-  greeting: "Hi! You've reached VOXLUME, an AI assistant for Beyond The Unknown. How can I help you today?",
+  greeting: "Hi! You've reached VOXLUME, an AI assistant answering on the creator's behalf. How can I help you today?",
   from: "10:00",
   to: "19:00",
   days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
@@ -100,9 +99,10 @@ async function saveCall(externalId: string, number: string, startedAt: string, d
 }
 
 /* ───────────── Public adapter ───────────── */
+const NOT_CONNECTED = "The AI receptionist isn't connected — add your Vapi (or ElevenLabs Agents) keys in Settings → Calls.";
 export const calls = {
   async log(limit = 20): Promise<{ demo: boolean; calls: CallRecord[] }> {
-    if (!callsConfigured()) return { demo: true, calls: demoCalls().slice(0, limit) };
+    if (!callsConfigured()) throw notConnected("Calls", NOT_CONNECTED);
     let rows = await repo().calls.list(limit);
     if (!rows.length && provider() === "vapi") {
       // First run / missed webhooks: backfill recent calls from Vapi.
@@ -117,7 +117,7 @@ export const calls = {
   async startCall(to: string) {
     const num = to.replace(/[\s()-]/g, "");
     if (!/^\+[1-9]\d{7,14}$/.test(num)) throw new IntegrationError("Calls", 400, "upstream", "Phone number must be in E.164 format, e.g. +919812345678.");
-    if (!callsConfigured()) return { demo: true, started: false, to: num, note: "DEMO: no call placed." };
+    if (!callsConfigured()) throw notConnected("Calls", NOT_CONNECTED);
     if (provider() === "vapi") {
       if (!process.env.VAPI_ASSISTANT_ID || !process.env.VAPI_PHONE_NUMBER_ID)
         throw new IntegrationError("Vapi", 400, "upstream", "Set VAPI_ASSISTANT_ID and VAPI_PHONE_NUMBER_ID (a Twilio number imported into Vapi).");
@@ -148,7 +148,7 @@ export const calls = {
   async saveReceptionist(cfg: ReceptionistCfg) {
     const clean = { ...cfg, greeting: withDisclosure(cfg.greeting) };
     await repo().state.set("receptionist", clean);
-    if (!callsConfigured()) return { demo: true, synced: false, cfg: clean };
+    if (!callsConfigured()) return { demo: false, synced: false, cfg: clean };
     const prompt = receptionistPrompt(clean);
     if (provider() === "vapi") {
       if (!process.env.VAPI_ASSISTANT_ID) throw new IntegrationError("Vapi", 400, "upstream", "Set VAPI_ASSISTANT_ID to sync the receptionist.");
